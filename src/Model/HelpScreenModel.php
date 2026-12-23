@@ -220,6 +220,11 @@ class HelpScreenModel implements StatefulModelInterface
      */
     public function amendLinks(): void
     {
+        // Remove links to unwritten articles. This has to happen before the links are rewritten.
+        if ($this->getState()->get('remove_redlinks', true)) {
+            $this->removeRedLinks();
+        }
+
         // Remove links to wiki image information pages.
         $this->page = preg_replace('!<a href="/([^>]+)" class="image"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
 
@@ -247,11 +252,6 @@ class HelpScreenModel implements StatefulModelInterface
 
         // Replace any anchor based links
         $this->page = str_replace('<a href="#', '<a href="' . $this->currentUri->toString() . '#', $this->page);
-
-        // Remove links to unwritten articles.
-        if ($this->getState()->get('remove_redlinks', true)) {
-            $this->removeRedLinks();
-        }
     }
 
     /**
@@ -353,9 +353,10 @@ class HelpScreenModel implements StatefulModelInterface
      */
     private function removeRedLinks(): void
     {
+        // MediaWiki marks these links with the class "new", the attributes can come in any order
         $this->page = preg_replace(
-            '!<a href="' . $this->uriWiki->getPath() . '/index.php\?title=([^&]+)\&amp;action=edit&amp;redlink=1" class="new" title="([^"]+) \(([^)]+)\)">([^<]+)</a>!',
-            '$4',
+            '~<a\s[^>]*\bclass="(?:[^"]*\s)?new(?:\s[^"]*)?"[^>]*>((?:[^<]++|<(?!/?a[\\s>]))*+)</a>~',
+            '$1',
             $this->page
         );
     }
