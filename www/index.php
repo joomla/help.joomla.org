@@ -12,6 +12,7 @@
 
 use DebugBar\DebugBar;
 use DebugBar\HttpDriverInterface;
+use DebugBar\StandardDebugBar;
 use Joomla\Application\AbstractApplication;
 use Joomla\Application\AbstractWebApplication;
 use Joomla\DI\Container;
@@ -48,8 +49,9 @@ try {
         ->registerServiceProvider(new PreloadProvider())
     ;
 
-    // Conditionally include the DebugBar service provider based on the app being in debug mode
-    if ((bool) $container->get('config')->get('system.debug', false)) {
+    // Conditionally include the DebugBar service provider based on the app being in debug mode.
+    // The debug bar is a development dependency, so it is missing on installs with `composer install --no-dev`.
+    if ((bool) $container->get('config')->get('system.debug', false) && class_exists(StandardDebugBar::class)) {
         $container->registerServiceProvider(new Services\DebugBarProvider());
     }
 
