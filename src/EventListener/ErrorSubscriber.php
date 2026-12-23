@@ -134,28 +134,10 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
             $this->twig->render($template, ['exception' => $event->getError()])
         );
 
-        switch ($event->getError()->getCode()) {
-            case 400:
-                $response = $response->withStatus(400);
+        // Use the error code if it is an HTTP error status, everything else is an internal error
+        $code = $event->getError()->getCode();
 
-                break;
-
-            case 404:
-                $response = $response->withStatus(404);
-
-                break;
-
-            case 405:
-                $response = $response->withStatus(405);
-
-                break;
-
-            case 500:
-            default:
-                $response = $response->withStatus(500);
-
-                break;
-        }
+        $response = $response->withStatus(\is_int($code) && $code >= 400 && $code <= 599 ? $code : 500);
 
         $app->setResponse($response);
     }

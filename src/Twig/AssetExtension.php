@@ -30,7 +30,6 @@ class AssetExtension extends AbstractExtension
     {
         return [
             new TwigFunction('asset', [AssetService::class, 'getAssetUrl']),
-            new TwigFunction('preload', [AssetService::class, 'preloadAsset']),
             new TwigFunction('sri', [AssetService::class, 'getSriAttributes'], ['is_safe' => ['html']]),
         ];
     }

@@ -12,7 +12,6 @@
 
 namespace Joomla\Help\Twig\Service;
 
-use Joomla\Preload\PreloadManager;
 use Symfony\Component\Asset\Packages;
 
 /**
@@ -26,13 +25,6 @@ class AssetService
      * @var  Packages
      */
     private $packages;
-
-    /**
-     * The HTTP/2 preload manager
-     *
-     * @var  PreloadManager
-     */
-    private $preloadManager;
 
     /**
      * The path to the SRI manifest data
@@ -51,14 +43,12 @@ class AssetService
     /**
      * Constructor.
      *
-     * @param   Packages        $packages         The asset packages manager
-     * @param   PreloadManager  $preloadManager   The HTTP/2 preload manager
-     * @param   string          $sriManifestPath  The path to the SRI manifest data
+     * @param   Packages  $packages         The asset packages manager
+     * @param   string    $sriManifestPath  The path to the SRI manifest data
      */
-    public function __construct(Packages $packages, PreloadManager $preloadManager, string $sriManifestPath)
+    public function __construct(Packages $packages, string $sriManifestPath)
     {
         $this->packages        = $packages;
-        $this->preloadManager  = $preloadManager;
         $this->sriManifestPath = $sriManifestPath;
     }
 
@@ -73,24 +63,6 @@ class AssetService
     public function getAssetUrl(string $asset, ?string $package = null): string
     {
         return $this->packages->getUrl($asset, $package);
-    }
-
-    /**
-     * Preload a resource
-     *
-     * @param   string  $uri         The URI for the resource to preload
-     * @param   string  $linkType    The preload method to apply
-     * @param   array   $attributes  The attributes of this link (e.g. "array('as' => true)", "array('pr' => 0.5)")
-     *
-     * @return  string
-     *
-     * @throws  \InvalidArgumentException
-     */
-    public function preloadAsset(string $uri, string $linkType = 'preload', array $attributes = []): string
-    {
-        $this->preloadManager->link($uri, $linkType, $attributes);
-
-        return $uri;
     }
 
     /**

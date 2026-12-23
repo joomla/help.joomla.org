@@ -155,9 +155,7 @@ class HelpScreenModel implements StatefulModelInterface
     public function getTitle(): string
     {
         // Removes the help version prefix at the start of the title, e.g. "Help40:", "Help310:" or "Help4.x:"
-        $this->title = preg_replace('!^Help[0-9]+(\.[0-9x]+)?:!i', '', $this->title);
-
-        return $this->title;
+        return preg_replace('!^Help[0-9]+(\.[0-9x]+)?:!i', '', $this->title);
     }
 
     /**
@@ -366,9 +364,9 @@ class HelpScreenModel implements StatefulModelInterface
      * @param   string  $keyref  Key reference of help page to retrieve.
      * @param   string  $lang    An optional language code for requesting a translated page.
      *
-     * @return  boolean
+     * @return  void
      */
-    private function requestPage(string $keyref, string $lang = ''): bool
+    private function requestPage(string $keyref, string $lang = ''): void
     {
         $this->createUriObjects();
 
@@ -399,7 +397,5 @@ class HelpScreenModel implements StatefulModelInterface
 
         // This has to decode to an array because of the parsed text's property name
         $this->responseBody = json_decode($this->doHttpRequest(), true);
-
-        return true;
     }
 }
