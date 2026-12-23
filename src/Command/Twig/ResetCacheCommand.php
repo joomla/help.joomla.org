@@ -14,6 +14,7 @@ namespace Joomla\Help\Command\Twig;
 
 use Joomla\Console\Command\AbstractCommand;
 use Joomla\Filesystem\Folder;
+use Joomla\Filesystem\Path;
 use Joomla\Registry\Registry;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -75,8 +76,8 @@ class ResetCacheCommand extends AbstractCommand
 
         $symfonyStyle->title('Reset Twig Cache');
 
-        // Check if caching is enabled
-        if ($this->config->get('template.cache.enabled', false) === false) {
+        // Check if caching is enabled, Twig doesn't use the cache in debug mode
+        if ($this->config->get('template.cache.enabled', false) === false || $this->config->get('template.debug', false) !== false) {
             $symfonyStyle->comment('Twig caching is disabled.');
 
             return 0;
@@ -93,15 +94,16 @@ class ResetCacheCommand extends AbstractCommand
             }
         }
 
-        // Now get a list of all the templates
-        $files = Folder::files(JPATH_ROOT . '/templates', '.twig', true, true);
+        // Now get a list of all the templates; the paths use the system's directory separator
+        $templatesPath = Path::clean(JPATH_ROOT . '/templates', '/') . '/';
+        $files         = Folder::files(JPATH_ROOT . '/templates', '.twig', true, true);
 
         // Load each template now
         $engine       = $this->twig;
         $errorFiles   = [];
 
         foreach ($files as $file) {
-            $template = str_replace(JPATH_ROOT . '/templates/', '', $file);
+            $template = substr(Path::clean($file, '/'), \strlen($templatesPath));
 
             try {
                 $engine->load($template);
@@ -111,10 +113,12 @@ class ResetCacheCommand extends AbstractCommand
         }
 
         if (\count($errorFiles)) {
-            $symfonyStyle->warning('The following Twig resources failed to cache: ' . implode(', ', $errorFiles));
-        } else {
-            $symfonyStyle->success('The cached Twig resources were successfully created.');
+            $symfonyStyle->error('The following Twig resources failed to cache: ' . implode(', ', $errorFiles));
+
+            return 1;
         }
+
+        $symfonyStyle->success('The cached Twig resources were successfully created.');
 
         return 0;
     }
