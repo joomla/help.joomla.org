@@ -56,8 +56,8 @@ class LegacyController extends AbstractController
             // Render the notice for Joomla! 1.0 and 1.5 sites
             $this->getApplication()->setResponse(new HtmlResponse($this->twig->render('helpscreen/eol.html.twig')));
         } else {
-            // Redirect to the documentation wiki
-            $this->getApplication()->setResponse(new RedirectResponse('https://docs.joomla.org', 301));
+            // Redirect to the documentation wiki; not permanently, as this catches all unknown URLs
+            $this->getApplication()->setResponse(new RedirectResponse('https://docs.joomla.org', 302));
         }
 
         return true;

@@ -22,7 +22,6 @@ use Joomla\Help\Twig\Service\CdnRendererService;
 use Joomla\Help\Twig\Service\RoutingService;
 use Joomla\Help\WebApplication;
 use Joomla\Http\Http;
-use Joomla\Preload\PreloadManager;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Asset\Packages;
 use Twig\Cache\CacheInterface;
@@ -144,7 +143,6 @@ class TemplatingProvider implements ServiceProviderInterface
             static function (Container $container): AssetService {
                 return new AssetService(
                     $container->get(Packages::class),
-                    $container->get(PreloadManager::class),
                     JPATH_ROOT . '/www/media/sri-manifest.json'
                 );
             },
@@ -184,11 +182,6 @@ class TemplatingProvider implements ServiceProviderInterface
      */
     private function tagTwigExtensions(Container $container): void
     {
-        /** @var \Joomla\Registry\Registry $config */
-        $config = $container->get('config');
-
-        $debug = $config->get('template.debug', false);
-
         $twigExtensions = [
             ApplicationExtension::class,
             AssetExtension::class,
