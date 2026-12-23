@@ -17,9 +17,9 @@ use Symfony\Component\Asset\PathPackage;
 use Symfony\Component\Asset\VersionStrategy\VersionStrategyInterface;
 
 /**
- * Extended path package for resolving assets from a Laravel Mix manifest
+ * Extended path package for resolving versioned assets from the build manifest (`www/media/manifest.json`)
  */
-class MixPathPackage extends PathPackage
+class ManifestPathPackage extends PathPackage
 {
 	/**
 	 * Decorated Package instance

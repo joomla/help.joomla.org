@@ -15,7 +15,7 @@ use Joomla\Application\AbstractApplication;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\Help\Asset\Context\ApplicationContext;
-use Joomla\Help\Asset\MixPathPackage;
+use Joomla\Help\Asset\ManifestPathPackage;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Asset\PathPackage;
 use Symfony\Component\Asset\VersionStrategy\EmptyVersionStrategy;
@@ -48,17 +48,17 @@ class AssetProvider implements ServiceProviderInterface
 
 				$defaultPackage = new PathPackage($mediaPath, new EmptyVersionStrategy, $context);
 
-                $mixStrategy = new MixPathPackage(
+                $versionedPackage = new ManifestPathPackage(
                     $defaultPackage,
                     $mediaPath,
-                    new JsonManifestVersionStrategy(JPATH_ROOT . '/www/media/mix-manifest.json'),
+                    new JsonManifestVersionStrategy(JPATH_ROOT . '/www/media/manifest.json'),
                     $context
                 );
 
                 return new Packages(
                     $defaultPackage,
                     [
-                        'mix' => $mixStrategy,
+                        'versioned' => $versionedPackage,
                     ]
                 );
 			},
