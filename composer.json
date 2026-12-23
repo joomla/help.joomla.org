@@ -31,12 +31,17 @@
         "twig/twig": "^3.22.0"
     },
     "require-dev": {
-        "php-debugbar/php-debugbar": "^2.2.4"
+        "php-debugbar/php-debugbar": "^2.2.4",
+        "friendsofphp/php-cs-fixer": "^3.95"
     },
     "autoload": {
         "psr-4": {
             "Joomla\\Help\\": "src/"
         }
+    },
+    "scripts": {
+        "cs:check": "@php vendor/bin/php-cs-fixer check",
+        "cs:fix": "@php vendor/bin/php-cs-fixer fix"
     },
     "replace": {
         "symfony/polyfill-php73": "*",

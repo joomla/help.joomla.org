@@ -25,3 +25,5 @@ node_modules/
 /www/.well-known/*
 !/www/.well-known/security.txt
 
+# PHP CS Fixer cache
+/.php-cs-fixer.cache
