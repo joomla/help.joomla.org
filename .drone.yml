@@ -14,6 +14,11 @@ steps:
       - composer validate --no-check-all --strict
       - composer install --no-progress --no-suggest
 
+  - name: php-cs-fixer
+    image: joomlaprojects/docker-images:php8.1
+    commands:
+      - vendor/bin/php-cs-fixer check --diff --show-progress=none
+
   - name: npm
     image: node:24-alpine
     commands:
@@ -44,6 +49,6 @@ volumes:
       path: /tmp/composer-cache
 ---
 kind: signature
-hmac: ae9a13752950446358dbe7451e036e804e4c14bf882db9eb82ce4b8bf6eee9c4
+hmac: eaecf7d0d88df656947bb8ac7623eab28757cf207be7ec234e431aa874ef964b
 
 ...
