@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -24,41 +25,38 @@ use Psr\Log\LoggerInterface;
  */
 class EventProvider implements ServiceProviderInterface
 {
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->alias(Dispatcher::class, DispatcherInterface::class)
-			->share(
-				DispatcherInterface::class,
-				static function (Container $container): DispatcherInterface
-				{
-					$dispatcher = new Dispatcher;
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->alias(Dispatcher::class, DispatcherInterface::class)
+            ->share(
+                DispatcherInterface::class,
+                static function (Container $container): DispatcherInterface {
+                    $dispatcher = new Dispatcher();
 
-					foreach ($container->getTagged('event.subscriber') as $subscriber)
-					{
-						$dispatcher->addSubscriber($subscriber);
-					}
+                    foreach ($container->getTagged('event.subscriber') as $subscriber) {
+                        $dispatcher->addSubscriber($subscriber);
+                    }
 
-					return $dispatcher;
-				}
-			);
+                    return $dispatcher;
+                }
+            );
 
-		$container->share(
-			ErrorSubscriber::class,
-			static function (Container $container): ErrorSubscriber
-			{
-				$subscriber = new ErrorSubscriber($container->get(RendererInterface::class));
-				$subscriber->setLogger($container->get(LoggerInterface::class));
+        $container->share(
+            ErrorSubscriber::class,
+            static function (Container $container): ErrorSubscriber {
+                $subscriber = new ErrorSubscriber($container->get(RendererInterface::class));
+                $subscriber->setLogger($container->get(LoggerInterface::class));
 
-				return $subscriber;
-			}
-		)
-			->tag('event.subscriber', [ErrorSubscriber::class]);
-	}
+                return $subscriber;
+            }
+        )
+            ->tag('event.subscriber', [ErrorSubscriber::class]);
+    }
 }

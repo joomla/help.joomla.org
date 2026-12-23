@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -27,140 +28,138 @@ use Psr\Log\LoggerAwareTrait;
  */
 class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
 {
-	use LoggerAwareTrait;
+    use LoggerAwareTrait;
 
-	/**
-	 * Layout renderer
-	 *
-	 * @var  RendererInterface
-	 */
-	private $renderer;
+    /**
+     * Layout renderer
+     *
+     * @var  RendererInterface
+     */
+    private $renderer;
 
-	/**
-	 * Event subscriber constructor.
-	 *
-	 * @param   RendererInterface  $renderer  Layout renderer
-	 */
-	public function __construct(RendererInterface $renderer)
-	{
-		$this->renderer = $renderer;
-	}
+    /**
+     * Event subscriber constructor.
+     *
+     * @param   RendererInterface  $renderer  Layout renderer
+     */
+    public function __construct(RendererInterface $renderer)
+    {
+        $this->renderer = $renderer;
+    }
 
-	/**
-	 * Returns an array of events this subscriber will listen to.
-	 *
-	 * @return  array
-	 */
-	public static function getSubscribedEvents(): array
-	{
-		return [
-			ApplicationEvents::ERROR => 'handleError',
-		];
-	}
+    /**
+     * Returns an array of events this subscriber will listen to.
+     *
+     * @return  array
+     */
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            ApplicationEvents::ERROR => 'handleError',
+        ];
+    }
 
-	/**
-	 * Handle application errors.
-	 *
-	 * @param   ApplicationErrorEvent  $event  Event object
-	 *
-	 * @return  void
-	 */
-	public function handleError(ApplicationErrorEvent $event): void
-	{
-		/** @var WebApplication $app */
-		$app = $event->getApplication();
+    /**
+     * Handle application errors.
+     *
+     * @param   ApplicationErrorEvent  $event  Event object
+     *
+     * @return  void
+     */
+    public function handleError(ApplicationErrorEvent $event): void
+    {
+        /** @var WebApplication $app */
+        $app = $event->getApplication();
 
-		switch (true)
-		{
-			case ($event->getError() instanceof MethodNotAllowedException) :
-				// Log the error for reference
-				$this->logger->error(
-					sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->input->getMethod()),
-					['exception' => $event->getError()]
-				);
+        switch (true) {
+            case ($event->getError() instanceof MethodNotAllowedException) :
+                // Log the error for reference
+                $this->logger->error(
+                    sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->input->getMethod()),
+                    ['exception' => $event->getError()]
+                );
 
-				$this->prepareResponse($event);
+                $this->prepareResponse($event);
 
-				$app->setHeader('Allow', implode(', ', $event->getError()->getAllowedMethods()));
+                $app->setHeader('Allow', implode(', ', $event->getError()->getAllowedMethods()));
 
-				break;
+                break;
 
-			case ($event->getError() instanceof RouteNotFoundException) :
-				// Log the error for reference
-				$this->logger->error(
-					sprintf('Route `%s` not found', $app->get('uri.route')),
-					['exception' => $event->getError()]
-				);
+            case ($event->getError() instanceof RouteNotFoundException) :
+                // Log the error for reference
+                $this->logger->error(
+                    sprintf('Route `%s` not found', $app->get('uri.route')),
+                    ['exception' => $event->getError()]
+                );
 
-				$this->prepareResponse($event);
+                $this->prepareResponse($event);
 
-				break;
+                break;
 
-			default:
-				$this->logError($event->getError());
+            default:
+                $this->logError($event->getError());
 
-				$this->prepareResponse($event);
+                $this->prepareResponse($event);
 
-				break;
-		}
-	}
+                break;
+        }
+    }
 
-	/**
-	 * Log the error.
-	 *
-	 * @param   \Throwable  $throwable  The error being processed
-	 *
-	 * @return  void
-	 */
-	private function logError(\Throwable $throwable): void
-	{
-		$this->logger->error(
-			sprintf('Uncaught Throwable of type %s caught.', get_class($throwable)),
-			['exception' => $throwable]
-		);
-	}
+    /**
+     * Log the error.
+     *
+     * @param   \Throwable  $throwable  The error being processed
+     *
+     * @return  void
+     */
+    private function logError(\Throwable $throwable): void
+    {
+        $this->logger->error(
+            sprintf('Uncaught Throwable of type %s caught.', get_class($throwable)),
+            ['exception' => $throwable]
+        );
+    }
 
-	/**
-	 * Prepare the response for the event
-	 *
-	 * @param   ApplicationErrorEvent  $event  Event object
-	 *
-	 * @return  void
-	 */
-	private function prepareResponse(ApplicationErrorEvent $event): void
-	{
-		/** @var WebApplication $app */
-		$app = $event->getApplication();
+    /**
+     * Prepare the response for the event
+     *
+     * @param   ApplicationErrorEvent  $event  Event object
+     *
+     * @return  void
+     */
+    private function prepareResponse(ApplicationErrorEvent $event): void
+    {
+        /** @var WebApplication $app */
+        $app = $event->getApplication();
 
-		$app->allowCache(false);
+        $app->allowCache(false);
 
-		$isProxy = $app->input->getBool('_proxy', false);
+        $isProxy = $app->input->getBool('_proxy', false);
 
-		$template = $isProxy ? 'helpscreen/exception.html.twig' : 'exception.html.twig';
+        $template = $isProxy ? 'helpscreen/exception.html.twig' : 'exception.html.twig';
 
-		$response = new HtmlResponse(
-			$this->renderer->render($template, ['exception' => $event->getError()])
-		);
+        $response = new HtmlResponse(
+            $this->renderer->render($template, ['exception' => $event->getError()])
+        );
 
-		switch ($event->getError()->getCode())
-		{
-			case 404 :
-				$response = $response->withStatus(404);
+        switch ($event->getError()->getCode()) {
+            case 404:
+                $response = $response->withStatus(404);
 
-				break;
+                break;
 
-			case 405 :
-				$response = $response->withStatus(405);
+            case 405:
+                $response = $response->withStatus(405);
 
-				break;
+                break;
 
-			case 500 :
-			default  :
-				$response = $response->withStatus(500);
+            case 500:
+            default:
+                $response = $response->withStatus(500);
 
-				break;
-		}
+                break;
+        }
 
-		$app->setResponse($response);
-	}
+        $app->setResponse($response);
+    }
 }

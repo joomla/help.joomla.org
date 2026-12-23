@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -21,54 +22,54 @@ use Twig\TwigFunction;
  */
 class ApplicationExtension extends AbstractExtension
 {
-	/**
-	 * Returns a list of filters to add to the existing list
-	 *
-	 * @return  TwigFilter[]  An array of TwigFilter instances
-	 */
-	public function getFilters()
-	{
-		return [
-			new TwigFilter('get_class', 'get_class'),
-			new TwigFilter('strip_root_path', [$this, 'stripRootPath']),
-		];
-	}
+    /**
+     * Returns a list of filters to add to the existing list
+     *
+     * @return  TwigFilter[]  An array of TwigFilter instances
+     */
+    public function getFilters()
+    {
+        return [
+            new TwigFilter('get_class', 'get_class'),
+            new TwigFilter('strip_root_path', [$this, 'stripRootPath']),
+        ];
+    }
 
-	/**
-	 * Returns a list of functions to add to the existing list.
-	 *
-	 * @return  TwigFunction[]  An array of TwigFunction instances
-	 */
-	public function getFunctions()
-	{
-		return [
-			new TwigFunction('current_url', [RoutingService::class, 'getCurrentUrl']),
-			new TwigFunction('wiki_source_doc_url', [$this, 'getWikiSourceDocUrl']),
-		];
-	}
+    /**
+     * Returns a list of functions to add to the existing list.
+     *
+     * @return  TwigFunction[]  An array of TwigFunction instances
+     */
+    public function getFunctions()
+    {
+        return [
+            new TwigFunction('current_url', [RoutingService::class, 'getCurrentUrl']),
+            new TwigFunction('wiki_source_doc_url', [$this, 'getWikiSourceDocUrl']),
+        ];
+    }
 
-	/**
-	 * Removes the application root path defined by the constant "JPATH_ROOT"
-	 *
-	 * @param   string  $string  The string to process
-	 *
-	 * @return  string
-	 */
-	public function stripRootPath(string $string): string
-	{
-		return str_replace(JPATH_ROOT . DIRECTORY_SEPARATOR, '/', $string);
-	}
+    /**
+     * Removes the application root path defined by the constant "JPATH_ROOT"
+     *
+     * @param   string  $string  The string to process
+     *
+     * @return  string
+     */
+    public function stripRootPath(string $string): string
+    {
+        return str_replace(JPATH_ROOT . DIRECTORY_SEPARATOR, '/', $string);
+    }
 
-	/**
-	 * Creates the source documentation page URL for a given page
-	 *
-	 * @param   string  $wikiUrl   The URL to the source Wiki
-	 * @param   string  $pageName  The name of the source page
-	 *
-	 * @return  string
-	 */
-	public function getWikiSourceDocUrl(string $wikiUrl, string $pageName): string
-	{
-		return $wikiUrl . '/' . str_replace('?', '%3F', $pageName);
-	}
+    /**
+     * Creates the source documentation page URL for a given page
+     *
+     * @param   string  $wikiUrl   The URL to the source Wiki
+     * @param   string  $pageName  The name of the source page
+     *
+     * @return  string
+     */
+    public function getWikiSourceDocUrl(string $wikiUrl, string $pageName): string
+    {
+        return $wikiUrl . '/' . str_replace('?', '%3F', $pageName);
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -37,160 +38,151 @@ use Psr\Cache\CacheItemPoolInterface;
  */
 class ApplicationProvider implements ServiceProviderInterface
 {
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->alias(WebApplication::class, AbstractWebApplication::class)
-			->share(
-				AbstractWebApplication::class,
-				static function (Container $container): WebApplication
-				{
-					$application = new WebApplication(
-						$container->get(ControllerResolverInterface::class),
-						$container->get(Router::class),
-						$container->get(Input::class),
-						$container->get('config')
-					);
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->alias(WebApplication::class, AbstractWebApplication::class)
+            ->share(
+                AbstractWebApplication::class,
+                static function (Container $container): WebApplication {
+                    $application = new WebApplication(
+                        $container->get(ControllerResolverInterface::class),
+                        $container->get(Router::class),
+                        $container->get(Input::class),
+                        $container->get('config')
+                    );
 
-					$application->httpVersion = '2';
+                    $application->httpVersion = '2';
 
-					// Inject extra services
-					$application->setDispatcher($container->get(DispatcherInterface::class));
-					$application->setLogger($container->get('monolog.logger.application'));
+                    // Inject extra services
+                    $application->setDispatcher($container->get(DispatcherInterface::class));
+                    $application->setLogger($container->get('monolog.logger.application'));
 
-					return $application;
-				}
-			);
+                    return $application;
+                }
+            );
 
-		$container->share(
-			ControllerResolverInterface::class,
-			static function (Container $container): ControllerResolverInterface
-			{
-				return new ContainerControllerResolver($container);
-			}
-		)
-			->alias(
-				ContainerControllerResolver::class,
-				ControllerResolverInterface::class
-			);
+        $container->share(
+            ControllerResolverInterface::class,
+            static function (Container $container): ControllerResolverInterface {
+                return new ContainerControllerResolver($container);
+            }
+        )
+            ->alias(
+                ContainerControllerResolver::class,
+                ControllerResolverInterface::class
+            );
 
-		$container->share(
-			Input::class,
-			static function (): Input
-			{
-				return new Input($_REQUEST);
-			}
-		);
+        $container->share(
+            Input::class,
+            static function (): Input {
+                return new Input($_REQUEST);
+            }
+        );
 
-		$container->alias(Router::class, RouterInterface::class)
-			->share(
-				RouterInterface::class,
-				static function (): RouterInterface
-				{
-					$router = new Router;
+        $container->alias(Router::class, RouterInterface::class)
+            ->share(
+                RouterInterface::class,
+                static function (): RouterInterface {
+                    $router = new Router();
 
-					$router->addRoute(
-						new Route(['GET', 'HEAD'], '/', LegacyController::class)
-					);
+                    $router->addRoute(
+                        new Route(['GET', 'HEAD'], '/', LegacyController::class)
+                    );
 
-					$router->get(
-						'/proxy',
-						HelpScreenController::class,
-						[],
-						[
-							'_proxy' => true,
-						]
-					);
+                    $router->get(
+                        '/proxy',
+                        HelpScreenController::class,
+                        [],
+                        [
+                            '_proxy' => true,
+                        ]
+                    );
 
-					$router->get(
-						'/proxy/index.php',
-						HelpScreenController::class,
-						[],
-						[
-							'_proxy' => true,
-						]
-					);
+                    $router->get(
+                        '/proxy/index.php',
+                        HelpScreenController::class,
+                        [],
+                        [
+                            '_proxy' => true,
+                        ]
+                    );
 
-					$router->get(
-						'/*',
-						LegacyController::class
-					);
+                    $router->get(
+                        '/*',
+                        LegacyController::class
+                    );
 
-					return $router;
-				}
-			);
+                    return $router;
+                }
+            );
 
-		$container->share(
-			WebClient::class,
-			static function (Container $container): WebClient
-			{
-				/** @var Input $input */
-				$input          = $container->get(Input::class);
-				$userAgent      = $input->server->getString('HTTP_USER_AGENT', '');
-				$acceptEncoding = $input->server->getString('HTTP_ACCEPT_ENCODING', '');
-				$acceptLanguage = $input->server->getString('HTTP_ACCEPT_LANGUAGE', '');
+        $container->share(
+            WebClient::class,
+            static function (Container $container): WebClient {
+                /** @var Input $input */
+                $input          = $container->get(Input::class);
+                $userAgent      = $input->server->getString('HTTP_USER_AGENT', '');
+                $acceptEncoding = $input->server->getString('HTTP_ACCEPT_ENCODING', '');
+                $acceptLanguage = $input->server->getString('HTTP_ACCEPT_LANGUAGE', '');
 
-				return new WebClient($userAgent, $acceptEncoding, $acceptLanguage);
-			}
-		);
+                return new WebClient($userAgent, $acceptEncoding, $acceptLanguage);
+            }
+        );
 
-		$container->share(
-			HelpScreenController::class,
-			static function (Container $container): HelpScreenController
-			{
-				$controller = new HelpScreenController(
-					$container->get(HelpScreenHtmlView::class),
-					$container->get(CacheItemPoolInterface::class)
-				);
+        $container->share(
+            HelpScreenController::class,
+            static function (Container $container): HelpScreenController {
+                $controller = new HelpScreenController(
+                    $container->get(HelpScreenHtmlView::class),
+                    $container->get(CacheItemPoolInterface::class)
+                );
 
-				$controller->setApplication($container->get(WebApplication::class));
-				$controller->setInput($container->get(Input::class));
+                $controller->setApplication($container->get(WebApplication::class));
+                $controller->setInput($container->get(Input::class));
 
-				return $controller;
-			}
-		);
+                return $controller;
+            }
+        );
 
-		$container->share(
-			LegacyController::class,
-			static function (Container $container): LegacyController
-			{
-				$controller = new LegacyController(
-					$container->get(RendererInterface::class)
-				);
+        $container->share(
+            LegacyController::class,
+            static function (Container $container): LegacyController {
+                $controller = new LegacyController(
+                    $container->get(RendererInterface::class)
+                );
 
-				$controller->setApplication($container->get(WebApplication::class));
-				$controller->setInput($container->get(Input::class));
+                $controller->setApplication($container->get(WebApplication::class));
+                $controller->setInput($container->get(Input::class));
 
-				return $controller;
-			}
-		);
+                return $controller;
+            }
+        );
 
-		$container->share(
-			HelpScreenModel::class,
-			static function (Container $container): HelpScreenModel
-			{
-				return new HelpScreenModel(
-					new Registry,
-					$container->get(Http::class)
-				);
-			}
-		);
+        $container->share(
+            HelpScreenModel::class,
+            static function (Container $container): HelpScreenModel {
+                return new HelpScreenModel(
+                    new Registry(),
+                    $container->get(Http::class)
+                );
+            }
+        );
 
-		$container->share(
-			HelpScreenHtmlView::class,
-			static function (Container $container): HelpScreenHtmlView
-			{
-				return new HelpScreenHtmlView(
-					$container->get(HelpScreenModel::class),
-					$container->get(RendererInterface::class)
-				);
-			}
-		);
-	}
+        $container->share(
+            HelpScreenHtmlView::class,
+            static function (Container $container): HelpScreenHtmlView {
+                return new HelpScreenHtmlView(
+                    $container->get(HelpScreenModel::class),
+                    $container->get(RendererInterface::class)
+                );
+            }
+        );
+    }
 }

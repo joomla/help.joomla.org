@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -18,30 +19,30 @@ use Joomla\Application\ConfigurationAwareApplicationInterface;
  */
 class RoutingService
 {
-	/**
-	 * The web application
-	 *
-	 * @var  ConfigurationAwareApplicationInterface
-	 */
-	private $application;
+    /**
+     * The web application
+     *
+     * @var  ConfigurationAwareApplicationInterface
+     */
+    private $application;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   ConfigurationAwareApplicationInterface  $application  The web application
-	 */
-	public function __construct(ConfigurationAwareApplicationInterface $application)
-	{
-		$this->application = $application;
-	}
+    /**
+     * Constructor.
+     *
+     * @param   ConfigurationAwareApplicationInterface  $application  The web application
+     */
+    public function __construct(ConfigurationAwareApplicationInterface $application)
+    {
+        $this->application = $application;
+    }
 
-	/**
-	 * Returns the current URL.
-	 *
-	 * @return  string
-	 */
-	public function getCurrentUrl(): string
-	{
-		return $this->application->get('uri.request');
-	}
+    /**
+     * Returns the current URL.
+     *
+     * @return  string
+     */
+    public function getCurrentUrl(): string
+    {
+        return $this->application->get('uri.request');
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -24,325 +25,314 @@ use Psr\Http\Message\ResponseInterface;
  */
 class HelpScreenModel implements StatefulModelInterface
 {
-	use StatefulModelTrait;
+    use StatefulModelTrait;
 
-	/**
-	 * The HTTP connector.
-	 *
-	 * @var  Http
-	 */
-	private $connector;
+    /**
+     * The HTTP connector.
+     *
+     * @var  Http
+     */
+    private $connector;
 
-	/**
-	 * Uri object for the current request
-	 *
-	 * @var  Uri
-	 */
-	private $currentUri;
+    /**
+     * Uri object for the current request
+     *
+     * @var  Uri
+     */
+    private $currentUri;
 
-	/**
-	 * Language of the returned page.
-	 *
-	 * @var  string
-	 */
-	private $language;
+    /**
+     * Language of the returned page.
+     *
+     * @var  string
+     */
+    private $language;
 
-	/**
-	 * The last Response object from the API call
-	 *
-	 * @var  ResponseInterface
-	 */
-	private $lastResponse;
+    /**
+     * The last Response object from the API call
+     *
+     * @var  ResponseInterface
+     */
+    private $lastResponse;
 
-	/**
-	 * Current page for rendering.
-	 *
-	 * @var  string
-	 */
-	private $page;
+    /**
+     * Current page for rendering.
+     *
+     * @var  string
+     */
+    private $page;
 
-	/**
-	 * URL slug for the rendered page.
-	 *
-	 * @var  string
-	 */
-	private $pageUrlSlug;
+    /**
+     * URL slug for the rendered page.
+     *
+     * @var  string
+     */
+    private $pageUrlSlug;
 
-	/**
-	 * The decoded response body
-	 *
-	 * @var  object
-	 */
-	private $responseBody;
+    /**
+     * The decoded response body
+     *
+     * @var  object
+     */
+    private $responseBody;
 
-	/**
-	 * Title of the returned page.
-	 *
-	 * @var  string
-	 */
-	private $title;
+    /**
+     * Title of the returned page.
+     *
+     * @var  string
+     */
+    private $title;
 
-	/**
-	 * Uri object for the wiki's API
-	 *
-	 * @var  Uri
-	 */
-	private $uriApi;
+    /**
+     * Uri object for the wiki's API
+     *
+     * @var  Uri
+     */
+    private $uriApi;
 
-	/**
-	 * Uri object for the wiki's base URL
-	 *
-	 * @var  Uri
-	 */
-	private $uriWiki;
+    /**
+     * Uri object for the wiki's base URL
+     *
+     * @var  Uri
+     */
+    private $uriWiki;
 
-	/**
-	 * The base wiki URL.
-	 *
-	 * @var  string
-	 */
-	private $wikiUrl;
+    /**
+     * The base wiki URL.
+     *
+     * @var  string
+     */
+    private $wikiUrl;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   Registry  $state  The model state.
-	 * @param   Http      $http   The HTTP connector.
-	 */
-	public function __construct(Registry $state, Http $http)
-	{
-		$this->setState($state);
+    /**
+     * Constructor.
+     *
+     * @param   Registry  $state  The model state.
+     * @param   Http      $http   The HTTP connector.
+     */
+    public function __construct(Registry $state, Http $http)
+    {
+        $this->setState($state);
 
-		$this->connector = $http;
-	}
+        $this->connector = $http;
+    }
 
-	/**
-	 * Get a rendered page from the remote wiki.
-	 *
-	 * @return  string
-	 *
-	 * @throws  \RuntimeException
-	 */
-	public function getPage() : string
-	{
-		$this->requestPage($this->getState()->get('page'), $this->getState()->get('lang'));
+    /**
+     * Get a rendered page from the remote wiki.
+     *
+     * @return  string
+     *
+     * @throws  \RuntimeException
+     */
+    public function getPage(): string
+    {
+        $this->requestPage($this->getState()->get('page'), $this->getState()->get('lang'));
 
-		// If a language coded page was not found, try to fall back to English.
-		if (isset($this->responseBody['error']) && $this->responseBody['error']['code'] === 'missingtitle')
-		{
-			if ($this->getState()->get('lang') !== null)
-			{
-				$this->requestPage($this->getState()->get('page'));
-			}
-		}
+        // If a language coded page was not found, try to fall back to English.
+        if (isset($this->responseBody['error']) && $this->responseBody['error']['code'] === 'missingtitle') {
+            if ($this->getState()->get('lang') !== null) {
+                $this->requestPage($this->getState()->get('page'));
+            }
+        }
 
-		$this->processResponse();
+        $this->processResponse();
 
-		// Follow wiki redirects
-		$max = $this->getState()->get('max_redirects', 5);
-		$i   = 0;
+        // Follow wiki redirects
+        $max = $this->getState()->get('max_redirects', 5);
+        $i   = 0;
 
-		while (($redirect = $this->isRedirect()) && $i < $max)
-		{
-			$this->requestPage($redirect);
+        while (($redirect = $this->isRedirect()) && $i < $max) {
+            $this->requestPage($redirect);
 
-			$this->processResponse();
-		}
+            $this->processResponse();
+        }
 
-		// Amend or remove links from wiki page.
-		$this->amendLinks();
+        // Amend or remove links from wiki page.
+        $this->amendLinks();
 
-		return $this->page;
-	}
+        return $this->page;
+    }
 
-	/**
-	 * Get the URL slug for the rendered page.
-	 *
-	 * @return  string
-	 */
-	public function getPageUrlSlug() : string
-	{
-		return $this->pageUrlSlug;
-	}
+    /**
+     * Get the URL slug for the rendered page.
+     *
+     * @return  string
+     */
+    public function getPageUrlSlug(): string
+    {
+        return $this->pageUrlSlug;
+    }
 
-	/**
-	 * Get the title of the rendered page.
-	 *
-	 * @return  string
-	 */
-	public function getTitle() : string
-	{
-		// Replaces prefixes matching the format of Helpxx or Helpx.x where x is any character
-		$this->title = preg_replace('!Help.\.?.:!', '', $this->title);
+    /**
+     * Get the title of the rendered page.
+     *
+     * @return  string
+     */
+    public function getTitle(): string
+    {
+        // Replaces prefixes matching the format of Helpxx or Helpx.x where x is any character
+        $this->title = preg_replace('!Help.\.?.:!', '', $this->title);
 
-		return $this->title;
-	}
+        return $this->title;
+    }
 
-	/**
-	 * Get the base wiki URL.
-	 *
-	 * @return  string
-	 */
-	public function getWikiUrl() : string
-	{
-		return $this->wikiUrl;
-	}
+    /**
+     * Get the base wiki URL.
+     *
+     * @return  string
+     */
+    public function getWikiUrl(): string
+    {
+        return $this->wikiUrl;
+    }
 
-	/**
-	 * Set a Uri object representing the current request URL
-	 *
-	 * @param   Uri  $uri  The Uri instance
-	 *
-	 * @return  $this
-	 */
-	public function setCurrentUri(Uri $uri) : self
-	{
-		$this->currentUri = $uri;
+    /**
+     * Set a Uri object representing the current request URL
+     *
+     * @param   Uri  $uri  The Uri instance
+     *
+     * @return  $this
+     */
+    public function setCurrentUri(Uri $uri): self
+    {
+        $this->currentUri = $uri;
 
-		return $this;
-	}
+        return $this;
+    }
 
-	/**
-	 * Set the URL slug for the rendered page.
-	 *
-	 * @param   string  $slug  The URL slug
-	 *
-	 * @return  $this
-	 */
-	private function setPageUrlSlug(string $slug) : self
-	{
-		$this->pageUrlSlug = Normalise::toUnderscoreSeparated($slug);
+    /**
+     * Set the URL slug for the rendered page.
+     *
+     * @param   string  $slug  The URL slug
+     *
+     * @return  $this
+     */
+    private function setPageUrlSlug(string $slug): self
+    {
+        $this->pageUrlSlug = Normalise::toUnderscoreSeparated($slug);
 
-		return $this;
-	}
+        return $this;
+    }
 
-	/**
-	 * Set the base wiki URL.
-	 *
-	 * @param   string  $url  The URL
-	 *
-	 * @return  $this
-	 */
-	public function setWikiUrl(string $url) : self
-	{
-		$this->wikiUrl = $url;
+    /**
+     * Set the base wiki URL.
+     *
+     * @param   string  $url  The URL
+     *
+     * @return  $this
+     */
+    public function setWikiUrl(string $url): self
+    {
+        $this->wikiUrl = $url;
 
-		return $this;
-	}
+        return $this;
+    }
 
-	/**
-	 * Amend or remove links from a wiki page.
-	 *
-	 * @return  void
-	 */
-	public function amendLinks() : void
-	{
-		// Remove links to wiki image information pages.
-		$this->page = preg_replace('!<a href="/([^>]+)" class="image"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
+    /**
+     * Amend or remove links from a wiki page.
+     *
+     * @return  void
+     */
+    public function amendLinks(): void
+    {
+        // Remove links to wiki image information pages.
+        $this->page = preg_replace('!<a href="/([^>]+)" class="image"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
 
-		// Remove links for new image uploads
-		$this->page = preg_replace('!<a href="/([^>]+)" class="new"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
+        // Remove links for new image uploads
+        $this->page = preg_replace('!<a href="/([^>]+)" class="new"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
 
-		// Remove S:MyLanguage or Special:MyLanguage from page links.
-		$this->page = preg_replace('!((S|Special):MyLanguage\/(:)?)+!', '', $this->page);
+        // Remove S:MyLanguage or Special:MyLanguage from page links.
+        $this->page = preg_replace('!((S|Special):MyLanguage\/(:)?)+!', '', $this->page);
 
-		// Replace links to other wiki pages with links to the proxy.
-		$this->page = str_replace('<a href="/', '<a href="' . $this->currentUri->toString(['scheme', 'host', 'path']) . '?keyref=', $this->page);
+        // Replace links to other wiki pages with links to the proxy.
+        $this->page = str_replace('<a href="/', '<a href="' . $this->currentUri->toString(['scheme', 'host', 'path']) . '?keyref=', $this->page);
 
-		// Replace relative links to images with absolute links to the wiki that bypass the proxy.
-		$this->page = str_replace($this->uriWiki->getPath() . '/images/', $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/', $this->page);
+        // Replace relative links to images with absolute links to the wiki that bypass the proxy.
+        $this->page = str_replace($this->uriWiki->getPath() . '/images/', $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/', $this->page);
 
-		// Replace any anchor based links
-		$this->page = str_replace('<a href="#', '<a href="' . $this->currentUri->toString() . '#', $this->page);
+        // Replace any anchor based links
+        $this->page = str_replace('<a href="#', '<a href="' . $this->currentUri->toString() . '#', $this->page);
 
-		// Remove links to unwritten articles.
-	  		if ($this->getState()->get('remove_redlinks', true))
-	  		{
-	  			$this->removeRedLinks();
-	  		}
-	}
+        // Remove links to unwritten articles.
+        if ($this->getState()->get('remove_redlinks', true)) {
+            $this->removeRedLinks();
+        }
+    }
 
-	/**
-	 * Create the Uri objects for the request.
-	 *
-	 * @return  void
-	 */
-	private function createUriObjects() : void
-	{
-		$this->uriApi = new Uri($this->wikiUrl . '/api.php');
-		$this->uriWiki = new Uri($this->wikiUrl);
-	}
+    /**
+     * Create the Uri objects for the request.
+     *
+     * @return  void
+     */
+    private function createUriObjects(): void
+    {
+        $this->uriApi = new Uri($this->wikiUrl . '/api.php');
+        $this->uriWiki = new Uri($this->wikiUrl);
+    }
 
-	/**
-	 * Do a HTTP request for the configured Uri instance.
-	 *
-	 * @return  string
-	 */
-	private function doHttpRequest() : string
-	{
-		$this->connector->setOption('userAgent', 'HelpProxy/3.0');
-		$this->connector->setOption('follow_location', 'false');
+    /**
+     * Do a HTTP request for the configured Uri instance.
+     *
+     * @return  string
+     */
+    private function doHttpRequest(): string
+    {
+        $this->connector->setOption('userAgent', 'HelpProxy/3.0');
+        $this->connector->setOption('follow_location', 'false');
 
-		try
-		{
-			$response = $this->connector->get($this->uriApi);
-		}
-		catch (\Exception $e)
-		{
-			return '';
-		}
+        try {
+            $response = $this->connector->get($this->uriApi);
+        } catch (\Exception $e) {
+            return '';
+        }
 
-		$this->lastResponse = $response;
+        $this->lastResponse = $response;
 
-		return (string) $response->getBody();
-	}
+        return (string) $response->getBody();
+    }
 
-	/**
-	 * Check if current page contains a REDIRECT.
-	 *
-	 * If a REDIRECT is present, returns the wiki page name to redirect to.
-	 *
-	 * @return  string|null  Page name to redirect to; null otherwise
-	 */
-	private function isRedirect() : ?string
-	{
-		$pattern = '!<li>REDIRECT <a href="' . $this->uriWiki->getPath() . '/([^"]+)"!';
+    /**
+     * Check if current page contains a REDIRECT.
+     *
+     * If a REDIRECT is present, returns the wiki page name to redirect to.
+     *
+     * @return  string|null  Page name to redirect to; null otherwise
+     */
+    private function isRedirect(): ?string
+    {
+        $pattern = '!<li>REDIRECT <a href="' . $this->uriWiki->getPath() . '/([^"]+)"!';
 
-		if (preg_match($pattern, $this->page, $matches))
-		{
-			return $matches[1];
-		}
+        if (preg_match($pattern, $this->page, $matches)) {
+            return $matches[1];
+        }
 
-		$pattern = '!<ul class="redirectText"><li><a href="' . $this->uriWiki->getPath() . '/([^"]+)"!';
+        $pattern = '!<ul class="redirectText"><li><a href="' . $this->uriWiki->getPath() . '/([^"]+)"!';
 
-		if (preg_match($pattern, $this->page, $matches))
-		{
-			return $matches[1];
-		}
+        if (preg_match($pattern, $this->page, $matches)) {
+            return $matches[1];
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	/**
-	 * Remove links to pages that have not yet been written (replace with just the text instead).
-	 *
-	 * @return  void
-	 *
-	 * @throws  \RuntimeException
-	 */
-	private function processResponse() : void
-	{
-		if (isset($this->responseBody['error']))
-		{
-			$code = $this->responseBody['error']['code'] === 'missingtitle' ? 404 : 0;
+    /**
+     * Remove links to pages that have not yet been written (replace with just the text instead).
+     *
+     * @return  void
+     *
+     * @throws  \RuntimeException
+     */
+    private function processResponse(): void
+    {
+        if (isset($this->responseBody['error'])) {
+            $code = $this->responseBody['error']['code'] === 'missingtitle' ? 404 : 0;
 
-			throw new \RuntimeException(sprintf('Error fetching page from MediaWiki API: %s', $this->responseBody['error']['info']), $code);
-		}
+            throw new \RuntimeException(sprintf('Error fetching page from MediaWiki API: %s', $this->responseBody['error']['info']), $code);
+        }
 
-		if (is_null($this->responseBody))
-		{
-			throw new \RuntimeException('Error fetching page from MediaWiki API.');
-		}
+        if (is_null($this->responseBody)) {
+            throw new \RuntimeException('Error fetching page from MediaWiki API.');
+        }
 
         $title = $this->responseBody['parse']['displaytitle'];
         // Fix the extra rendering in the displaytitle, when a page is not language specific
@@ -353,67 +343,65 @@ class HelpScreenModel implements StatefulModelInterface
             '</span>'
         ], '', $title);
 
-		// Store the title to be used later
-		$this->title = $title;
+        // Store the title to be used later
+        $this->title = $title;
 
-		// Store the URL slug to be used later
-		$this->setPageUrlSlug($this->responseBody['parse']['title']);
+        // Store the URL slug to be used later
+        $this->setPageUrlSlug($this->responseBody['parse']['title']);
 
-		// Store the rendered page reference
-		$this->page = $this->responseBody['parse']['text']['*'];
-	}
+        // Store the rendered page reference
+        $this->page = $this->responseBody['parse']['text']['*'];
+    }
 
-	/**
-	 * Remove links to pages that have not yet been written (replace with just the text instead).
-	 *
-	 * @return  void
-	 */
-	private function removeRedLinks() : void
-	{
-		$this->page = preg_replace(
-			'!<a href="' . $this->uriWiki->getPath() . '/index.php\?title=([^&]+)\&amp;action=edit&amp;redlink=1" class="new" title="([^"]+) \(([^)]+)\)">([^<]+)</a>!',
-			'$4',
-			$this->page
-		);
-	}
+    /**
+     * Remove links to pages that have not yet been written (replace with just the text instead).
+     *
+     * @return  void
+     */
+    private function removeRedLinks(): void
+    {
+        $this->page = preg_replace(
+            '!<a href="' . $this->uriWiki->getPath() . '/index.php\?title=([^&]+)\&amp;action=edit&amp;redlink=1" class="new" title="([^"]+) \(([^)]+)\)">([^<]+)</a>!',
+            '$4',
+            $this->page
+        );
+    }
 
-	/**
-	 * Request a page from the MediaWiki API.
-	 *
-	 * @param   string  $keyref  Key reference of help page to retrieve.
-	 * @param   string  $lang    An optional language code for requesting a translated page.
-	 *
-	 * @return  boolean
-	 */
-	private function requestPage(string $keyref, string $lang = '') : bool
-	{
-		$this->createUriObjects();
+    /**
+     * Request a page from the MediaWiki API.
+     *
+     * @param   string  $keyref  Key reference of help page to retrieve.
+     * @param   string  $lang    An optional language code for requesting a translated page.
+     *
+     * @return  boolean
+     */
+    private function requestPage(string $keyref, string $lang = ''): bool
+    {
+        $this->createUriObjects();
 
-		$this->uriApi->setVar('action', 'parse');
-		$this->uriApi->setVar('format', 'json');
-		$this->uriApi->setVar('disablelimitreport', true);
-		$this->uriApi->setVar('disableeditsection', true);
+        $this->uriApi->setVar('action', 'parse');
+        $this->uriApi->setVar('format', 'json');
+        $this->uriApi->setVar('disablelimitreport', true);
+        $this->uriApi->setVar('disableeditsection', true);
 
-		// Remove table of contents.
-		if ($this->getState()->get('remove_toc', false))
-		{
-			$this->uriApi->setVar('disabletoc', true);
-		}
+        // Remove table of contents.
+        if ($this->getState()->get('remove_toc', false)) {
+            $this->uriApi->setVar('disabletoc', true);
+        }
 
-		// Build the lookup title
-		$title = $keyref;
+        // Build the lookup title
+        $title = $keyref;
 
-		// Append the language code if present and not already part of the keyref
-		if (!empty($lang) && strpos($title, '/') === false)
-		{
-			$title .= "/$lang";
-		}
+        // Append the language code if present and not already part of the keyref
+        if (!empty($lang) && strpos($title, '/') === false) {
+            $title .= "/$lang";
+        }
 
-		$this->uriApi->setVar('page', $title);
+        $this->uriApi->setVar('page', $title);
 
-		// This has to decode to an array because of the parsed text's property name
-		$this->responseBody = json_decode($this->doHttpRequest(), true);
+        // This has to decode to an array because of the parsed text's property name
+        $this->responseBody = json_decode($this->doHttpRequest(), true);
 
-		return true;
-	}
+        return true;
+    }
 }

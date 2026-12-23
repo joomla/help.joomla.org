@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -21,32 +22,30 @@ use Joomla\Http\HttpFactory;
  */
 class HttpProvider implements ServiceProviderInterface
 {
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->share(
-			Http::class,
-			static function (Container $container): Http
-			{
-				/** @var HttpFactory $factory */
-				$factory = $container->get(HttpFactory::class);
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->share(
+            Http::class,
+            static function (Container $container): Http {
+                /** @var HttpFactory $factory */
+                $factory = $container->get(HttpFactory::class);
 
-				return $factory->getHttp();
-			}
-		);
+                return $factory->getHttp();
+            }
+        );
 
-		$container->share(
-			HttpFactory::class,
-			static function (): HttpFactory
-			{
-				return new HttpFactory;
-			}
-		);
-	}
+        $container->share(
+            HttpFactory::class,
+            static function (): HttpFactory {
+                return new HttpFactory();
+            }
+        );
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -20,45 +21,44 @@ use Symfony\Component\Asset\Context\ContextInterface;
  */
 class ApplicationContext implements ContextInterface
 {
-	/**
-	 * Application object
-	 *
-	 * @var  ApplicationInterface
-	 */
-	private $app;
+    /**
+     * Application object
+     *
+     * @var  ApplicationInterface
+     */
+    private $app;
 
-	/**
-	 * Constructor
-	 *
-	 * @param   ApplicationInterface  $app  The application object
-	 */
-	public function __construct(ApplicationInterface $app)
-	{
-		$this->app = $app;
-	}
+    /**
+     * Constructor
+     *
+     * @param   ApplicationInterface  $app  The application object
+     */
+    public function __construct(ApplicationInterface $app)
+    {
+        $this->app = $app;
+    }
 
-	/**
-	 * Gets the base path.
-	 *
-	 * @return  string  The base path
-	 */
-	public function getBasePath(): string
-	{
-		return rtrim($this->app->get('uri.base.path'), '/');
-	}
+    /**
+     * Gets the base path.
+     *
+     * @return  string  The base path
+     */
+    public function getBasePath(): string
+    {
+        return rtrim($this->app->get('uri.base.path'), '/');
+    }
 
-	/**
-	 * Checks whether the request is secure or not.
-	 *
-	 * @return  boolean
-	 */
-	public function isSecure(): bool
-	{
-		if ($this->app instanceof WebApplicationInterface)
-		{
-			return $this->app->isSslConnection();
-		}
+    /**
+     * Checks whether the request is secure or not.
+     *
+     * @return  boolean
+     */
+    public function isSecure(): bool
+    {
+        if ($this->app instanceof WebApplicationInterface) {
+            return $this->app->isSslConnection();
+        }
 
-		return false;
-	}
+        return false;
+    }
 }

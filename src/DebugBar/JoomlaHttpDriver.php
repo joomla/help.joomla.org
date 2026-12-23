@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -20,113 +21,107 @@ use Joomla\Application\WebApplicationInterface;
  */
 class JoomlaHttpDriver implements HttpDriverInterface
 {
-	/**
-	 * Web application
-	 *
-	 * @var  WebApplicationInterface
-	 */
-	private $application;
+    /**
+     * Web application
+     *
+     * @var  WebApplicationInterface
+     */
+    private $application;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   WebApplicationInterface  $application  Web application
-	 */
-	public function __construct(WebApplicationInterface $application)
-	{
-		$this->application = $application;
-	}
+    /**
+     * Constructor.
+     *
+     * @param   WebApplicationInterface  $application  Web application
+     */
+    public function __construct(WebApplicationInterface $application)
+    {
+        $this->application = $application;
+    }
 
-	/**
-	 * Sets HTTP headers
-	 *
-	 * @param   array  $headers  Headers to add to the request
-	 *
-	 * @return  void
-	 */
-	public function setHeaders(array $headers)
-	{
-		foreach ($headers as $name => $value)
-		{
-			$this->application->setHeader($name, $value);
-		}
-	}
+    /**
+     * Sets HTTP headers
+     *
+     * @param   array  $headers  Headers to add to the request
+     *
+     * @return  void
+     */
+    public function setHeaders(array $headers)
+    {
+        foreach ($headers as $name => $value) {
+            $this->application->setHeader($name, $value);
+        }
+    }
 
-	/**
-	 * Checks if the session is started
-	 *
-	 * @return  boolean
-	 */
-	public function isSessionStarted()
-	{
-		if ($this->application instanceof SessionAwareWebApplicationInterface)
-		{
-			return $this->application->getSession()->isStarted();
-		}
+    /**
+     * Checks if the session is started
+     *
+     * @return  boolean
+     */
+    public function isSessionStarted()
+    {
+        if ($this->application instanceof SessionAwareWebApplicationInterface) {
+            return $this->application->getSession()->isStarted();
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	/**
-	 * Sets a value in the session
-	 *
-	 * @param   string  $name   Name of a variable.
-	 * @param   mixed   $value  Value of a variable.
-	 *
-	 * @return  void
-	 */
-	public function setSessionValue($name, $value)
-	{
-		if ($this->application instanceof SessionAwareWebApplicationInterface)
-		{
-			return $this->application->getSession()->set($name, $value);
-		}
-	}
+    /**
+     * Sets a value in the session
+     *
+     * @param   string  $name   Name of a variable.
+     * @param   mixed   $value  Value of a variable.
+     *
+     * @return  void
+     */
+    public function setSessionValue($name, $value)
+    {
+        if ($this->application instanceof SessionAwareWebApplicationInterface) {
+            return $this->application->getSession()->set($name, $value);
+        }
+    }
 
-	/**
-	 * Checks if a value is in the session
-	 *
-	 * @param   string  $name  Name of variable
-	 *
-	 * @return  boolean
-	 */
-	public function hasSessionValue($name)
-	{
-		if ($this->application instanceof SessionAwareWebApplicationInterface)
-		{
-			return $this->application->getSession()->has($name);
-		}
+    /**
+     * Checks if a value is in the session
+     *
+     * @param   string  $name  Name of variable
+     *
+     * @return  boolean
+     */
+    public function hasSessionValue($name)
+    {
+        if ($this->application instanceof SessionAwareWebApplicationInterface) {
+            return $this->application->getSession()->has($name);
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	/**
-	 * Returns a value from the session
-	 *
-	 * @param   string  $name  Name of variable
-	 *
-	 * @return  mixed
-	 */
-	public function getSessionValue($name)
-	{
-		if ($this->application instanceof SessionAwareWebApplicationInterface)
-		{
-			return $this->application->getSession()->get($name);
-		}
-	}
+    /**
+     * Returns a value from the session
+     *
+     * @param   string  $name  Name of variable
+     *
+     * @return  mixed
+     */
+    public function getSessionValue($name)
+    {
+        if ($this->application instanceof SessionAwareWebApplicationInterface) {
+            return $this->application->getSession()->get($name);
+        }
+    }
 
-	/**
-	 * Deletes a value from the session
-	 *
-	 * @param   string  $name  Name of variable
-	 *
-	 * @return  void
-	 */
-	public function deleteSessionValue($name)
-	{
-		if ($this->application instanceof SessionAwareWebApplicationInterface)
-		{
-			return $this->application->getSession()->remove($name);
-		}
-	}
+    /**
+     * Deletes a value from the session
+     *
+     * @param   string  $name  Name of variable
+     *
+     * @return  void
+     */
+    public function deleteSessionValue($name)
+    {
+        if ($this->application instanceof SessionAwareWebApplicationInterface) {
+            return $this->application->getSession()->remove($name);
+        }
+    }
 }

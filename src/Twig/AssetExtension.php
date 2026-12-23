@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -20,17 +21,17 @@ use Twig\TwigFunction;
  */
 class AssetExtension extends AbstractExtension
 {
-	/**
-	 * Returns a list of functions to add to the existing list.
-	 *
-	 * @return  TwigFunction[]  An array of TwigFunction instances
-	 */
-	public function getFunctions()
-	{
-		return [
-			new TwigFunction('asset', [AssetService::class, 'getAssetUrl']),
-			new TwigFunction('preload', [AssetService::class, 'preloadAsset']),
+    /**
+     * Returns a list of functions to add to the existing list.
+     *
+     * @return  TwigFunction[]  An array of TwigFunction instances
+     */
+    public function getFunctions()
+    {
+        return [
+            new TwigFunction('asset', [AssetService::class, 'getAssetUrl']),
+            new TwigFunction('preload', [AssetService::class, 'preloadAsset']),
             new TwigFunction('sri', [AssetService::class, 'getSriAttributes'], ['is_safe' => ['html']]),
-		];
-	}
+        ];
+    }
 }

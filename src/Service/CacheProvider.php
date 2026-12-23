@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -25,65 +26,60 @@ use Symfony\Component\Cache\Exception\InvalidArgumentException;
  */
 class CacheProvider implements ServiceProviderInterface
 {
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->alias(AdapterInterface::class, CacheItemPoolInterface::class)
-			->share(
-				CacheItemPoolInterface::class,
-				static function (Container $container): CacheItemPoolInterface
-				{
-					/** @var \Joomla\Registry\Registry $config */
-					$config = $container->get('config');
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->alias(AdapterInterface::class, CacheItemPoolInterface::class)
+            ->share(
+                CacheItemPoolInterface::class,
+                static function (Container $container): CacheItemPoolInterface {
+                    /** @var \Joomla\Registry\Registry $config */
+                    $config = $container->get('config');
 
-					// If caching isn't enabled then just return a void cache
-					if (!$config->get('cache.enabled', false))
-					{
-						return new NullAdapter;
-					}
+                    // If caching isn't enabled then just return a void cache
+                    if (!$config->get('cache.enabled', false)) {
+                        return new NullAdapter();
+                    }
 
-					$adapter   = $config->get('cache.adapter', 'file');
-					$lifetime  = $config->get('cache.lifetime', 900);
-					$namespace = $config->get('cache.namespace', 'jhelp');
+                    $adapter   = $config->get('cache.adapter', 'file');
+                    $lifetime  = $config->get('cache.lifetime', 900);
+                    $namespace = $config->get('cache.namespace', 'jhelp');
 
-					switch ($adapter)
-					{
-						case 'file':
-							$path = $config->get('cache.filesystem.path', 'cache');
+                    switch ($adapter) {
+                        case 'file':
+                            $path = $config->get('cache.filesystem.path', 'cache');
 
-							// If no path is given, fall back to the system's temporary directory
-							if (empty($path))
-							{
-								$path = sys_get_temp_dir();
-							}
+                            // If no path is given, fall back to the system's temporary directory
+                            if (empty($path)) {
+                                $path = sys_get_temp_dir();
+                            }
 
-							// If the path is relative, make it absolute... Sorry Windows users, this breaks support for your environment
-							if (substr($path, 0, 1) !== '/')
-							{
-								$path = JPATH_ROOT . '/' . $path;
-							}
+                            // If the path is relative, make it absolute... Sorry Windows users, this breaks support for your environment
+                            if (substr($path, 0, 1) !== '/') {
+                                $path = JPATH_ROOT . '/' . $path;
+                            }
 
-							$options = [
-								'file.path' => $path,
-							];
+                            $options = [
+                                'file.path' => $path,
+                            ];
 
-							return new FilesystemAdapter($namespace, $lifetime, $path);
+                            return new FilesystemAdapter($namespace, $lifetime, $path);
 
-						case 'none':
-							return new NullAdapter;
+                        case 'none':
+                            return new NullAdapter();
 
-						case 'runtime':
-							return new ArrayAdapter($lifetime);
-					}
+                        case 'runtime':
+                            return new ArrayAdapter($lifetime);
+                    }
 
-					throw new InvalidArgumentException(sprintf('The "%s" cache adapter is not supported.', $adapter));
-				}
-			);
-	}
+                    throw new InvalidArgumentException(sprintf('The "%s" cache adapter is not supported.', $adapter));
+                }
+            );
+    }
 }
