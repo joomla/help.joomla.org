@@ -91,6 +91,16 @@ class UpdateServerCommand extends AbstractCommand
             $output
         );
 
+        // Clear the page cache, cached pages reference the previous assets and their SRI hashes
+        $this->getApplication()->getCommand('cache:clear')->execute(
+            new ArrayInput(
+                [
+                    'command' => 'cache:clear',
+                ]
+            ),
+            $output
+        );
+
         $symfonyStyle->success('Update complete');
 
         return 0;
