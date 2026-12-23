@@ -323,14 +323,8 @@ class HelpScreenModel implements StatefulModelInterface
             throw new \RuntimeException('Error fetching page from MediaWiki API.');
         }
 
-        $title = $this->responseBody['parse']['displaytitle'];
-        // Fix the extra rendering in the displaytitle, when a page is not language specific
-        $title = str_replace([
-            '<span class="mw-page-title-namespace">',
-            '<span class="mw-page-title-separator">',
-            '<span class="mw-page-title-main">',
-            '</span>'
-        ], '', $title);
+        // The display title is HTML; reduce it to plain text, it is escaped when the template renders it
+        $title = html_entity_decode(strip_tags($this->responseBody['parse']['displaytitle']), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
         // Store the title to be used later
         $this->title = $title;
