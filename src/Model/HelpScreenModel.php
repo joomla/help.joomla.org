@@ -16,7 +16,6 @@ use Joomla\Http\Http;
 use Joomla\Model\StatefulModelInterface;
 use Joomla\Model\StatefulModelTrait;
 use Joomla\Registry\Registry;
-use Joomla\String\Normalise;
 use Joomla\Uri\Uri;
 
 /**
@@ -194,7 +193,8 @@ class HelpScreenModel implements StatefulModelInterface
      */
     private function setPageUrlSlug(string $slug): self
     {
-        $this->pageUrlSlug = Normalise::toUnderscoreSeparated($slug);
+        // MediaWiki URLs only replace spaces with underscores
+        $this->pageUrlSlug = str_replace(' ', '_', $slug);
 
         return $this;
     }
