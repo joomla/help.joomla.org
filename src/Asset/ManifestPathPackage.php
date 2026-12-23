@@ -63,7 +63,8 @@ class ManifestPathPackage extends PathPackage
 
         $versionedPath = $this->getVersionStrategy()->applyVersion("/$path");
 
-        if ($versionedPath === $path) {
+        // The path is not in the manifest
+        if ($versionedPath === "/$path") {
             return $this->decoratedPackage->getUrl($path);
         }
 
