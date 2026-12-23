@@ -36,6 +36,7 @@ The application optionally supports several additional configuration values whic
     * `lifetime` - The lifetime (in seconds) of the cache data
     * `adapter` - The cache adapter to use; the currently supported values can be found in the [CacheProvider](src/Service/CacheProvider.php)
     * `namespace` - A unique namespace (or key prefix) for the application's cache, useful if using a shared cache source with other systems
+    * `filesystem.path` - The directory for the `file` adapter, either absolute or relative to the repo root, defaults to `cache`; an empty value uses the system's temporary directory
 * Debug - The `system.debug` configuration key can be set to true or false to enable the application's debug mode
 * Error Reporting - The `system.error_reporting` configuration key can be set to a valid bitmask to be passed into the `error_reporting()` function
 * Logging - The application's logging levels can be fine tuned by adjusting the `log` configuration keys:
