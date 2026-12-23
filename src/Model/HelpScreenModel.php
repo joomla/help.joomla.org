@@ -155,8 +155,8 @@ class HelpScreenModel implements StatefulModelInterface
      */
     public function getTitle(): string
     {
-        // Replaces prefixes matching the format of Helpxx or Helpx.x where x is any character
-        $this->title = preg_replace('!Help.\.?.:!', '', $this->title);
+        // Removes the help version prefix at the start of the title, e.g. "Help40:", "Help310:" or "Help4.x:"
+        $this->title = preg_replace('!^Help[0-9]+(\.[0-9x]+)?:!i', '', $this->title);
 
         return $this->title;
     }
