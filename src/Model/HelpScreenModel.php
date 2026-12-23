@@ -69,9 +69,9 @@ class HelpScreenModel implements StatefulModelInterface
     private $title;
 
     /**
-     * Uri object for the wiki's API
+     * URL of the request to the wiki's API
      *
-     * @var  Uri
+     * @var  string
      */
     private $uriApi;
 
@@ -251,7 +251,6 @@ class HelpScreenModel implements StatefulModelInterface
      */
     private function createUriObjects(): void
     {
-        $this->uriApi = new Uri($this->wikiUrl . '/api.php');
         $this->uriWiki = new Uri($this->wikiUrl);
     }
 
@@ -283,16 +282,17 @@ class HelpScreenModel implements StatefulModelInterface
      */
     private function isRedirect(): ?string
     {
+        // The page names are taken from links, which are URL encoded
         $pattern = '!<li>REDIRECT <a href="' . $this->uriWiki->getPath() . '/([^"]+)"!';
 
         if (preg_match($pattern, $this->page, $matches)) {
-            return $matches[1];
+            return rawurldecode($matches[1]);
         }
 
         $pattern = '!<ul class="redirectText"><li><a href="' . $this->uriWiki->getPath() . '/([^"]+)"!';
 
         if (preg_match($pattern, $this->page, $matches)) {
-            return $matches[1];
+            return rawurldecode($matches[1]);
         }
 
         return null;
@@ -362,14 +362,16 @@ class HelpScreenModel implements StatefulModelInterface
     {
         $this->createUriObjects();
 
-        $this->uriApi->setVar('action', 'parse');
-        $this->uriApi->setVar('format', 'json');
-        $this->uriApi->setVar('disablelimitreport', '1');
-        $this->uriApi->setVar('disableeditsection', '1');
+        $query = [
+            'action'             => 'parse',
+            'format'             => 'json',
+            'disablelimitreport' => '1',
+            'disableeditsection' => '1',
+        ];
 
         // Remove table of contents.
         if ($this->getState()->get('remove_toc', false)) {
-            $this->uriApi->setVar('disabletoc', '1');
+            $query['disabletoc'] = '1';
         }
 
         // Build the lookup title
@@ -380,7 +382,10 @@ class HelpScreenModel implements StatefulModelInterface
             $title .= "/$lang";
         }
 
-        $this->uriApi->setVar('page', $title);
+        $query['page'] = $title;
+
+        // Uri::setVar() can't be used here, Uri::buildQuery() decodes the encoded values again
+        $this->uriApi = $this->wikiUrl . '/api.php?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
 
         // This has to decode to an array because of the parsed text's property name
         $this->responseBody = json_decode($this->doHttpRequest(), true);
