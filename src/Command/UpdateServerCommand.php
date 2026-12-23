@@ -14,7 +14,6 @@ namespace Joomla\Help\Command;
 
 use Joomla\Console\Command\AbstractCommand;
 use Symfony\Component\Console\Helper\ProcessHelper;
-use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -59,7 +58,7 @@ class UpdateServerCommand extends AbstractCommand
 
         // Pull from remote repo
         try {
-            $processHelper->mustRun($output, new Process(['git', 'pull'], JPATH_ROOT));
+            $processHelper->mustRun($output, new Process(['git', 'pull', '--ff-only'], JPATH_ROOT));
         } catch (ProcessFailedException $e) {
             $this->getApplication()->getLogger()->error('Could not execute `git pull`', ['exception' => $e]);
 
@@ -81,25 +80,19 @@ class UpdateServerCommand extends AbstractCommand
             return 1;
         }
 
-        // Reset the Twig cache
-        $this->getApplication()->getCommand('twig:reset-cache')->execute(
-            new ArrayInput(
-                [
-                    'command' => 'twig:reset-cache',
-                ]
-            ),
-            $output
-        );
+        // Reset the Twig cache and clear the page cache, cached pages reference the previous assets and their SRI hashes.
+        // These commands run in new processes, as this process has still loaded the code from before the update.
+        foreach (['twig:reset-cache', 'cache:clear'] as $command) {
+            try {
+                $processHelper->mustRun($output, new Process([PHP_BINARY, JPATH_ROOT . '/bin/console', $command], JPATH_ROOT));
+            } catch (ProcessFailedException $e) {
+                $this->getApplication()->getLogger()->error(sprintf('Could not execute `%s`', $command), ['exception' => $e]);
 
-        // Clear the page cache, cached pages reference the previous assets and their SRI hashes
-        $this->getApplication()->getCommand('cache:clear')->execute(
-            new ArrayInput(
-                [
-                    'command' => 'cache:clear',
-                ]
-            ),
-            $output
-        );
+                $symfonyStyle->error(sprintf('Error running `%s`: %s', $command, $e->getMessage()));
+
+                return 1;
+            }
+        }
 
         $symfonyStyle->success('Update complete');
 
