@@ -135,6 +135,11 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
         );
 
         switch ($event->getError()->getCode()) {
+            case 400:
+                $response = $response->withStatus(400);
+
+                break;
+
             case 404:
                 $response = $response->withStatus(404);
 
