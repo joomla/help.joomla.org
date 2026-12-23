@@ -13,7 +13,6 @@
 namespace Joomla\Help\DebugBar;
 
 use DebugBar\HttpDriverInterface;
-use Joomla\Application\SessionAwareWebApplicationInterface;
 use Joomla\Application\WebApplicationInterface;
 
 /**
@@ -55,14 +54,12 @@ class JoomlaHttpDriver implements HttpDriverInterface
     /**
      * Checks if the session is started
      *
+     * The application has no session support, so the debug bar can't store data between requests.
+     *
      * @return  boolean
      */
     public function isSessionStarted()
     {
-        if ($this->application instanceof SessionAwareWebApplicationInterface) {
-            return $this->application->getSession()->isStarted();
-        }
-
         return false;
     }
 
@@ -76,9 +73,6 @@ class JoomlaHttpDriver implements HttpDriverInterface
      */
     public function setSessionValue($name, $value)
     {
-        if ($this->application instanceof SessionAwareWebApplicationInterface) {
-            return $this->application->getSession()->set($name, $value);
-        }
     }
 
     /**
@@ -90,10 +84,6 @@ class JoomlaHttpDriver implements HttpDriverInterface
      */
     public function hasSessionValue($name)
     {
-        if ($this->application instanceof SessionAwareWebApplicationInterface) {
-            return $this->application->getSession()->has($name);
-        }
-
         return false;
     }
 
@@ -106,9 +96,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
      */
     public function getSessionValue($name)
     {
-        if ($this->application instanceof SessionAwareWebApplicationInterface) {
-            return $this->application->getSession()->get($name);
-        }
+        return null;
     }
 
     /**
@@ -120,8 +108,5 @@ class JoomlaHttpDriver implements HttpDriverInterface
      */
     public function deleteSessionValue($name)
     {
-        if ($this->application instanceof SessionAwareWebApplicationInterface) {
-            return $this->application->getSession()->remove($name);
-        }
     }
 }

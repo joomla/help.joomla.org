@@ -66,7 +66,7 @@ class AssetService
      * Returns the public path for an asset.
      *
      * @param   string  $asset        The asset
-     * @param   string  $packageName  The optional name of the asset package to use
+     * @param   string  $package      The optional name of the asset package to use
      *
      * @return  string  The public path for an asset
      */

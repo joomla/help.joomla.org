@@ -69,39 +69,31 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
     public function handleError(ApplicationErrorEvent $event): void
     {
         /** @var WebApplication $app */
-        $app = $event->getApplication();
+        $app   = $event->getApplication();
+        $error = $event->getError();
 
-        switch (true) {
-            case ($event->getError() instanceof MethodNotAllowedException) :
-                // Log the error for reference
-                $this->logger->error(
-                    sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->input->getMethod()),
-                    ['exception' => $event->getError()]
-                );
+        if ($error instanceof MethodNotAllowedException) {
+            // Log the error for reference
+            $this->logger->error(
+                sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->input->getMethod()),
+                ['exception' => $error]
+            );
 
-                $this->prepareResponse($event);
+            $this->prepareResponse($event);
 
-                $app->setHeader('Allow', implode(', ', $event->getError()->getAllowedMethods()));
+            $app->setHeader('Allow', implode(', ', $error->getAllowedMethods()));
+        } elseif ($error instanceof RouteNotFoundException) {
+            // Log the error for reference
+            $this->logger->error(
+                sprintf('Route `%s` not found', $app->get('uri.route')),
+                ['exception' => $error]
+            );
 
-                break;
+            $this->prepareResponse($event);
+        } else {
+            $this->logError($error);
 
-            case ($event->getError() instanceof RouteNotFoundException) :
-                // Log the error for reference
-                $this->logger->error(
-                    sprintf('Route `%s` not found', $app->get('uri.route')),
-                    ['exception' => $event->getError()]
-                );
-
-                $this->prepareResponse($event);
-
-                break;
-
-            default:
-                $this->logError($event->getError());
-
-                $this->prepareResponse($event);
-
-                break;
+            $this->prepareResponse($event);
         }
     }
 

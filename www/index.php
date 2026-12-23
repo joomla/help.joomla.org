@@ -10,19 +10,6 @@
  * please see https://github.com/joomla-projects/help-proxy for attribution
  */
 
-\define('APP_START', microtime(true));
-\define('JPATH_ROOT', \dirname(__DIR__));
-
-if (!file_exists(JPATH_ROOT . '/vendor/autoload.php')) {
-    header('HTTP/1.1 500 Internal Server Error', null, 500);
-    header('Content-Type: text/html; charset=utf-8');
-    echo 'ERROR: This installation is not properly set up!';
-
-    exit(1);
-}
-
-require JPATH_ROOT . '/vendor/autoload.php';
-
 use DebugBar\DebugBar;
 use DebugBar\HttpDriverInterface;
 use Joomla\Application\AbstractApplication;
@@ -32,6 +19,19 @@ use Joomla\Help\Service as Services;
 use Joomla\Preload\Service\PreloadProvider;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
+
+\define('APP_START', microtime(true));
+\define('JPATH_ROOT', \dirname(__DIR__));
+
+if (!file_exists(JPATH_ROOT . '/vendor/autoload.php')) {
+    header('HTTP/1.1 500 Internal Server Error', true, 500);
+    header('Content-Type: text/html; charset=utf-8');
+    echo 'ERROR: This installation is not properly set up!';
+
+    exit(1);
+}
+
+require JPATH_ROOT . '/vendor/autoload.php';
 
 // Wrap in a try/catch so we can display an error if need be
 try {
@@ -83,7 +83,7 @@ try {
     }
 
     if (!headers_sent()) {
-        header('HTTP/1.1 500 Internal Server Error', null, 500);
+        header('HTTP/1.1 500 Internal Server Error', true, 500);
         header('Content-Type: text/html; charset=utf-8');
     }
 
@@ -117,7 +117,7 @@ if ($container->has(DebugBar::class)) {
         }
 
         if (!headers_sent()) {
-            header('HTTP/1.1 500 Internal Server Error', null, 500);
+            header('HTTP/1.1 500 Internal Server Error', true, 500);
             header('Content-Type: text/html; charset=utf-8');
         }
 
@@ -145,7 +145,7 @@ try {
     }
 
     if (!headers_sent()) {
-        header('HTTP/1.1 500 Internal Server Error', null, 500);
+        header('HTTP/1.1 500 Internal Server Error', true, 500);
         header('Content-Type: text/html; charset=utf-8');
     }
 

@@ -18,7 +18,6 @@ use Joomla\Model\StatefulModelTrait;
 use Joomla\Registry\Registry;
 use Joomla\String\Normalise;
 use Joomla\Uri\Uri;
-use Psr\Http\Message\ResponseInterface;
 
 /**
  * Model to process Joomla! help screens
@@ -42,20 +41,6 @@ class HelpScreenModel implements StatefulModelInterface
     private $currentUri;
 
     /**
-     * Language of the returned page.
-     *
-     * @var  string
-     */
-    private $language;
-
-    /**
-     * The last Response object from the API call
-     *
-     * @var  ResponseInterface
-     */
-    private $lastResponse;
-
-    /**
      * Current page for rendering.
      *
      * @var  string
@@ -72,7 +57,7 @@ class HelpScreenModel implements StatefulModelInterface
     /**
      * The decoded response body
      *
-     * @var  object
+     * @var  array|null
      */
     private $responseBody;
 
@@ -286,8 +271,6 @@ class HelpScreenModel implements StatefulModelInterface
             return '';
         }
 
-        $this->lastResponse = $response;
-
         return (string) $response->getBody();
     }
 
@@ -381,12 +364,12 @@ class HelpScreenModel implements StatefulModelInterface
 
         $this->uriApi->setVar('action', 'parse');
         $this->uriApi->setVar('format', 'json');
-        $this->uriApi->setVar('disablelimitreport', true);
-        $this->uriApi->setVar('disableeditsection', true);
+        $this->uriApi->setVar('disablelimitreport', '1');
+        $this->uriApi->setVar('disableeditsection', '1');
 
         // Remove table of contents.
         if ($this->getState()->get('remove_toc', false)) {
-            $this->uriApi->setVar('disabletoc', true);
+            $this->uriApi->setVar('disabletoc', '1');
         }
 
         // Build the lookup title

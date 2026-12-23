@@ -12,7 +12,7 @@
 
 namespace Joomla\Help\Asset\Context;
 
-use Joomla\Application\ApplicationInterface;
+use Joomla\Application\ConfigurationAwareApplicationInterface;
 use Joomla\Application\WebApplicationInterface;
 use Symfony\Component\Asset\Context\ContextInterface;
 
@@ -24,16 +24,16 @@ class ApplicationContext implements ContextInterface
     /**
      * Application object
      *
-     * @var  ApplicationInterface
+     * @var  ConfigurationAwareApplicationInterface
      */
     private $app;
 
     /**
      * Constructor
      *
-     * @param   ApplicationInterface  $app  The application object
+     * @param   ConfigurationAwareApplicationInterface  $app  The application object
      */
-    public function __construct(ApplicationInterface $app)
+    public function __construct(ConfigurationAwareApplicationInterface $app)
     {
         $this->app = $app;
     }

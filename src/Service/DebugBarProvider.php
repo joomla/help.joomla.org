@@ -16,6 +16,9 @@ use DebugBar\Bridge\MonologCollector;
 use DebugBar\Bridge\Twig\TimeableTwigExtensionProfiler;
 use DebugBar\Bridge\TwigProfileCollector;
 use DebugBar\DataCollector\ConfigCollector;
+use DebugBar\DataCollector\DataCollector;
+use DebugBar\DataCollector\ExceptionsCollector;
+use DebugBar\DataCollector\MessagesCollector;
 use DebugBar\DebugBar;
 use DebugBar\HttpDriverInterface;
 use DebugBar\StandardDebugBar;
@@ -38,6 +41,7 @@ use Joomla\Input\Input;
 use Joomla\Registry\Registry;
 use Joomla\Router\RouterInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Twig\Loader\LoaderInterface;
 use Twig\Profiler\Profile;
 
@@ -72,13 +76,19 @@ class DebugBarProvider implements ServiceProviderInterface
 
                     // Use Symfony's HTML VarDumper by default
                     foreach (['messages', 'request'] as $htmlDumperVarDumper) {
-                        $debugBar->getCollector($htmlDumperVarDumper)
-                            ->useHtmlVarDumper(true);
+                        $collector = $debugBar->getCollector($htmlDumperVarDumper);
+
+                        if ($collector instanceof DataCollector || $collector instanceof MessagesCollector) {
+                            $collector->useHtmlVarDumper(true);
+                        }
                     }
 
                     // Show chained exceptions
-                    $debugBar->getCollector('exceptions')
-                        ->setChainExceptions(true);
+                    $exceptionsCollector = $debugBar->getCollector('exceptions');
+
+                    if ($exceptionsCollector instanceof ExceptionsCollector) {
+                        $exceptionsCollector->setChainExceptions(true);
+                    }
 
                     // Ensure the assets are dumped
                     $renderer = $debugBar->getJavascriptRenderer();
@@ -151,6 +161,10 @@ class DebugBarProvider implements ServiceProviderInterface
         $container->extend(
             CacheItemPoolInterface::class,
             static function (CacheItemPoolInterface $cache, Container $container): CacheItemPoolInterface {
+                if (!$cache instanceof AdapterInterface) {
+                    return $cache;
+                }
+
                 return new DebugAdapter($container->get(DebugBar::class), $cache);
             }
         );
