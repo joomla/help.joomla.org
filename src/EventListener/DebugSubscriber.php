@@ -94,7 +94,10 @@ class DebugSubscriber implements SubscriberInterface
 
             // Reset the body
             $application->setBody($body);
-        } elseif ($application->getResponse() instanceof RedirectResponse) {
+        } elseif (
+            $application->getResponse() instanceof RedirectResponse
+            && $this->debugBar->getHttpDriver()->isSessionStarted()
+        ) {
             $this->debugBar->stackData();
         } else {
             $this->debugBar->sendDataInHeaders();

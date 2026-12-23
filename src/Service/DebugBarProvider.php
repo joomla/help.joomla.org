@@ -12,13 +12,11 @@
 
 namespace Joomla\Help\Service;
 
-use DebugBar\Bridge\MonologCollector;
+use DebugBar\Bridge\Monolog\MonologCollector;
+use DebugBar\Bridge\Twig\NamespacedTwigProfileCollector;
 use DebugBar\Bridge\Twig\TimeableTwigExtensionProfiler;
-use DebugBar\Bridge\TwigProfileCollector;
 use DebugBar\DataCollector\ConfigCollector;
-use DebugBar\DataCollector\DataCollector;
 use DebugBar\DataCollector\ExceptionsCollector;
-use DebugBar\DataCollector\MessagesCollector;
 use DebugBar\DebugBar;
 use DebugBar\HttpDriverInterface;
 use DebugBar\StandardDebugBar;
@@ -74,15 +72,6 @@ class DebugBarProvider implements ServiceProviderInterface
                         $debugBar->addCollector($collector);
                     }
 
-                    // Use Symfony's HTML VarDumper by default
-                    foreach (['messages', 'request'] as $htmlDumperVarDumper) {
-                        $collector = $debugBar->getCollector($htmlDumperVarDumper);
-
-                        if ($collector instanceof DataCollector || $collector instanceof MessagesCollector) {
-                            $collector->useHtmlVarDumper(true);
-                        }
-                    }
-
                     // Show chained exceptions
                     $exceptionsCollector = $debugBar->getCollector('exceptions');
 
@@ -105,10 +94,7 @@ class DebugBarProvider implements ServiceProviderInterface
                 /** @var Registry $config */
                 $config = $container->get('config');
 
-                $collector = new ConfigCollector($config->toArray());
-                $collector->useHtmlVarDumper(true);
-
-                return $collector;
+                return new ConfigCollector($config->toArray());
             }
         );
 
@@ -123,9 +109,9 @@ class DebugBarProvider implements ServiceProviderInterface
         );
 
         $container->share(
-            TwigProfileCollector::class,
-            static function (Container $container): TwigProfileCollector {
-                return new TwigProfileCollector($container->get(Profile::class), $container->get(LoaderInterface::class));
+            NamespacedTwigProfileCollector::class,
+            static function (Container $container): NamespacedTwigProfileCollector {
+                return new NamespacedTwigProfileCollector($container->get(Profile::class), $container->get(LoaderInterface::class));
             }
         );
 
@@ -239,7 +225,7 @@ class DebugBarProvider implements ServiceProviderInterface
             [
                 ConfigCollector::class,
                 MonologCollector::class,
-                TwigProfileCollector::class,
+                NamespacedTwigProfileCollector::class,
             ]
         );
     }

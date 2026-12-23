@@ -6,7 +6,7 @@ clone:
 
 steps:
   - name: composer
-    image: joomlaprojects/docker-images:php8.1
+    image: joomlaprojects/docker-images:php8.3
     volumes:
       - name: composer-cache
         path: /tmp/composer-cache
@@ -15,12 +15,12 @@ steps:
       - composer install --no-progress --no-suggest
 
   - name: php-cs-fixer
-    image: joomlaprojects/docker-images:php8.1
+    image: joomlaprojects/docker-images:php8.3
     commands:
       - vendor/bin/php-cs-fixer check --diff --show-progress=none
 
   - name: phpstan
-    image: joomlaprojects/docker-images:php8.1
+    image: joomlaprojects/docker-images:php8.3
     commands:
       - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
@@ -54,6 +54,6 @@ volumes:
       path: /tmp/composer-cache
 ---
 kind: signature
-hmac: a46b0a8ee58e453e1bad43c7a5679dee339afac7342e4e170f81dfae6588c9b6
+hmac: 4d2d1758fdb93cc3930dd90a85a00a312ac2631376b8fe1548349f44849f1c32
 
 ...

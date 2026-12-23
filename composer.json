@@ -6,33 +6,36 @@
     "homepage": "http://github.com/joomla/help.joomla.org",
     "license": "GPL-2.0-or-later",
     "require": {
-        "php": "^8.0",
-        "joomla/application": "^3.0",
-        "joomla/console": "^3.0",
-        "joomla/controller": "^3.0",
-        "joomla/di": "^3.0",
-        "joomla/event": "^3.0",
-        "joomla/filesystem": "^3.0",
-        "joomla/http": "^3.0",
-        "joomla/input": "^3.0",
-        "joomla/model": "^3.0",
-        "joomla/preload": "^3.0",
-        "joomla/registry": "^3.0",
-        "joomla/router": "^3.0",
-        "joomla/string": "^3.0",
-        "joomla/uri": "^3.0",
-        "joomla/view": "^3.0",
-        "monolog/monolog": "^2.1",
-        "symfony/asset": "^6.4.24",
-        "symfony/cache": "^6.4.24",
-        "symfony/process": "^6.4.24",
-        "symfony/web-link": "^6.4.24",
-        "twig/twig": "^3.22.0"
+        "php": "^8.3",
+        "joomla/application": "^4.0",
+        "joomla/console": "^4.0",
+        "joomla/controller": "^4.0",
+        "joomla/di": "^4.0",
+        "joomla/event": "^4.0",
+        "joomla/filesystem": "^4.0",
+        "joomla/http": "^4.0",
+        "joomla/input": "^4.0",
+        "joomla/model": "^4.0",
+        "joomla/preload": "^4.0",
+        "joomla/registry": "^4.0",
+        "joomla/router": "^4.0",
+        "joomla/string": "^4.0",
+        "joomla/uri": "^4.0",
+        "joomla/view": "^4.0",
+        "laminas/laminas-diactoros": "^3.10",
+        "monolog/monolog": "^3.0",
+        "symfony/asset": "^7.4",
+        "symfony/cache": "^7.4",
+        "symfony/process": "^7.4",
+        "symfony/web-link": "^7.4",
+        "twig/twig": "^3.32"
     },
     "require-dev": {
-        "php-debugbar/php-debugbar": "^2.2.4",
+        "php-debugbar/php-debugbar": "^3.8",
         "friendsofphp/php-cs-fixer": "^3.95",
-        "phpstan/phpstan": "^2.4"
+        "phpstan/phpstan": "^2.4",
+        "php-debugbar/monolog-bridge": "^1.0",
+        "php-debugbar/twig-bridge": "^2.0"
     },
     "autoload": {
         "psr-4": {
@@ -54,7 +57,7 @@
     },
     "config": {
         "platform": {
-            "php": "8.1.18"
+            "php": "8.3.0"
         }
     }
 }

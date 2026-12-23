@@ -75,7 +75,7 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
         if ($error instanceof MethodNotAllowedException) {
             // Log the error for reference
             $this->logger->error(
-                sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->input->getMethod()),
+                sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->getInput()->getMethod()),
                 ['exception' => $error]
             );
 
@@ -126,7 +126,7 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
 
         $app->allowCache(false);
 
-        $isProxy = $app->input->getBool('_proxy', false);
+        $isProxy = $app->getInput()->getBool('_proxy', false);
 
         $template = $isProxy ? 'helpscreen/exception.html.twig' : 'exception.html.twig';
 
