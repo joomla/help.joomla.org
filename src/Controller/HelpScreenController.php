@@ -68,10 +68,16 @@ class HelpScreenController extends AbstractController
         // Store data into the model
         $state = $this->view->getModel()->getState();
 
-        $keyref = $this->getInput()->getString('keyref', 'Main_Page');
+        $input = $this->getInput();
 
-        if (!$keyref) {
-            throw new \InvalidArgumentException('Invalid "keyref" argument');
+        if (\is_array($input->get('keyref', null, 'raw')) || \is_array($input->get('lang', null, 'raw'))) {
+            throw new \InvalidArgumentException('Invalid request parameters', 400);
+        }
+
+        $keyref = $input->getString('keyref', 'Main_Page');
+
+        if ($keyref === '') {
+            throw new \InvalidArgumentException('Invalid "keyref" argument', 400);
         }
 
         $state->set('page', $keyref);
@@ -84,15 +90,16 @@ class HelpScreenController extends AbstractController
             $keyref = substr($keyref, 0, $langPos);
 
             $state->set('page', $keyref);
-            $state->set('lang', $lang);
-
         } else {
-            $lang = $this->getInput()->getString('lang', 'en');
-
-            if ($lang) {
-                $state->set('lang', $lang);
-            }
+            $lang = $input->getString('lang', 'en');
         }
+
+        // Fall back to English for an empty language
+        if ($lang === '') {
+            $lang = 'en';
+        }
+
+        $state->set('lang', $lang);
 
         $state->set('max_redirects', $this->getApplication()->get('help.wiki_max_redirects', 5));
 
