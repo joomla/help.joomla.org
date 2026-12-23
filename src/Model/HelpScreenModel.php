@@ -229,11 +229,21 @@ class HelpScreenModel implements StatefulModelInterface
         // Remove S:MyLanguage or Special:MyLanguage from page links.
         $this->page = preg_replace('!((S|Special):MyLanguage\/(:)?)+!', '', $this->page);
 
+        // Replace relative links to images and files with absolute links to the wiki that bypass the proxy.
+        $wikiImages   = $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/';
+        $imagesPrefix = preg_quote($this->uriWiki->getPath() . '/images/', '!');
+
+        $this->page = preg_replace('!\b(src|href)="' . $imagesPrefix . '!', '$1="' . $wikiImages, $this->page);
+        $this->page = preg_replace_callback(
+            '!\bsrcset="([^"]*)"!',
+            static function (array $matches) use ($imagesPrefix, $wikiImages): string {
+                return 'srcset="' . preg_replace('!(^|,\s*)' . $imagesPrefix . '!', '$1' . $wikiImages, $matches[1]) . '"';
+            },
+            $this->page
+        );
+
         // Replace links to other wiki pages with links to the proxy.
         $this->page = str_replace('<a href="/', '<a href="' . $this->currentUri->toString(['scheme', 'host', 'path']) . '?keyref=', $this->page);
-
-        // Replace relative links to images with absolute links to the wiki that bypass the proxy.
-        $this->page = str_replace($this->uriWiki->getPath() . '/images/', $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/', $this->page);
 
         // Replace any anchor based links
         $this->page = str_replace('<a href="#', '<a href="' . $this->currentUri->toString() . '#', $this->page);
