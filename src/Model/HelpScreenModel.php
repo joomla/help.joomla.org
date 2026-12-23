@@ -220,14 +220,17 @@ class HelpScreenModel implements StatefulModelInterface
      */
     public function amendLinks(): void
     {
+        // The link content may contain any markup except other links; possessive quantifiers prevent backtracking
+        $linkContent = '((?:[^<]++|<(?!/?a[\\s>]))*+)';
+
         // Remove links to wiki image information pages.
-        $this->page = preg_replace('!<a href="/([^>]+)" class="image"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
+        $this->replaceInPage('~<a href="/([^>]+)" class="image"([^>]*)>' . $linkContent . '</a>~', '$3');
 
         // Remove links for new image uploads
-        $this->page = preg_replace('!<a href="/([^>]+)" class="new"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
+        $this->replaceInPage('~<a href="/([^>]+)" class="new"([^>]*)>' . $linkContent . '</a>~', '$3');
 
         // Remove S:MyLanguage or Special:MyLanguage from page links.
-        $this->page = preg_replace('!((S|Special):MyLanguage\/(:)?)+!', '', $this->page);
+        $this->replaceInPage('!((S|Special):MyLanguage\/(:)?)+!', '');
 
         // Replace relative links to images and files with absolute links to the wiki that bypass the proxy.
         $wikiImages   = $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/';
@@ -251,6 +254,24 @@ class HelpScreenModel implements StatefulModelInterface
         // Remove links to unwritten articles.
         if ($this->getState()->get('remove_redlinks', true)) {
             $this->removeRedLinks();
+        }
+    }
+
+    /**
+     * Replace a regular expression in the page, keeping the page unchanged if the expression fails.
+     *
+     * @param   string  $pattern      The regular expression
+     * @param   string  $replacement  The replacement
+     *
+     * @return  void
+     */
+    private function replaceInPage(string $pattern, string $replacement): void
+    {
+        $page = preg_replace($pattern, $replacement, $this->page);
+
+        // preg_replace() returns null on errors, e.g. when the backtrack limit is reached
+        if ($page !== null) {
+            $this->page = $page;
         }
     }
 
