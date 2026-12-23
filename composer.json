@@ -32,7 +32,8 @@
     },
     "require-dev": {
         "php-debugbar/php-debugbar": "^2.2.4",
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.4"
     },
     "autoload": {
         "psr-4": {
@@ -41,7 +42,8 @@
     },
     "scripts": {
         "cs:check": "@php vendor/bin/php-cs-fixer check",
-        "cs:fix": "@php vendor/bin/php-cs-fixer fix"
+        "cs:fix": "@php vendor/bin/php-cs-fixer fix",
+        "phpstan": "@php vendor/bin/phpstan analyse"
     },
     "replace": {
         "symfony/polyfill-php73": "*",
