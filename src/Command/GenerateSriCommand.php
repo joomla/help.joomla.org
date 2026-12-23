@@ -44,36 +44,36 @@ class GenerateSriCommand extends AbstractCommand
 
 		$mediaDir = JPATH_ROOT . '/www/media';
 
-		$mixManifestFile = $mediaDir . '/mix-manifest.json';
+		$manifestFile    = $mediaDir . '/manifest.json';
 		$sriManifestFile = $mediaDir . '/sri-manifest.json';
 
-		if (!file_exists($mixManifestFile))
+		if (!file_exists($manifestFile))
 		{
-			$symfonyStyle->error('The Mix manifest file is missing.');
+			$symfonyStyle->error('The asset manifest file is missing. Run `npm run build` first.');
 
 			return 1;
 		}
 
-		$mixManifestData = file_get_contents($mixManifestFile);
+		$manifestData = file_get_contents($manifestFile);
 
-		if ($mixManifestData === false)
+		if ($manifestData === false)
 		{
-			$symfonyStyle->error('The Mix manifest file could not be read.');
+			$symfonyStyle->error('The asset manifest file could not be read.');
 
 			return 1;
 		}
 
-		$mixManifest = json_decode($mixManifestData, true);
+		$manifest = json_decode($manifestData, true);
 
 		$sriData = [];
 
-		foreach (array_keys($mixManifest) as $file)
+		foreach (array_keys($manifest) as $file)
 		{
 			$fullPath = $mediaDir . $file;
 
 			if (!file_exists($fullPath))
 			{
-				$symfonyStyle->warning(sprintf('The Mix resource "%s" is missing.', $fullPath));
+				$symfonyStyle->warning(sprintf('The asset "%s" is missing.', $fullPath));
 
 				continue;
 			}
@@ -82,7 +82,7 @@ class GenerateSriCommand extends AbstractCommand
 
 			if ($fileContents === false)
 			{
-				$symfonyStyle->warning(sprintf('The Mix resource "%s" could not be read.', $fullPath));
+				$symfonyStyle->warning(sprintf('The asset "%s" could not be read.', $fullPath));
 
 				continue;
 			}
@@ -112,6 +112,6 @@ class GenerateSriCommand extends AbstractCommand
 	 */
 	protected function configure(): void
 	{
-		$this->setDescription('Generate SRI information for Mix generated assets');
+		$this->setDescription('Generate SRI information for the built assets');
 	}
 }

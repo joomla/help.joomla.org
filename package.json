@@ -5,20 +5,17 @@
     "npm": ">=11.3.0"
   },
   "scripts": {
-    "dev": "mix",
-    "watch": "mix watch",
-    "prod": "mix --production"
+    "build": "vite build",
+    "dev": "vite build --mode development",
+    "watch": "vite build --mode development --watch"
   },
   "dependencies": {
-    "bootstrap": "^5.3.8"
+    "bootstrap": "^5.3.9"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.21",
-    "cross-env": "^10.1.0",
-    "laravel-mix": "^6.0.49",
-    "resolve-url-loader": "^5.0.0",
-    "sass": "^1.93.3",
-    "sass-loader": "^16.0.6"
+    "autoprefixer": "^10.7.1",
+    "sass": "^1.109.0",
+    "vite": "^8.4.2"
   },
   "browserslist": [
     "last 2 versions, not < 0.5%"

@@ -17,13 +17,13 @@ This application is the code powering the [help.joomla.org](https://help.joomla.
 
 ## Modifying Web Assets
 
-The web assets (CSS, JavaScript, and images) are compiled and processed with [Laravel Mix](https://github.com/JeffreyWay/laravel-mix) which is a wrapper around webpack. The primary source for all assets is the `assets` directory, running Mix will place production assets into the `www/media` directory.
+The web assets (CSS and images) are compiled and processed with [Vite](https://vite.dev/). The primary source for all assets is the `assets` directory; the build places the compiled assets into the `www/media` directory, together with `www/media/manifest.json`, which holds the cache-busting hashes used by the application.
 
-The use of Mix requires [NPM](https://www.npmjs.com/) as hinted at in the Installation section.  NPM 6+ and Node 10+ are required.  Three scripts are available:
+Building the assets requires [Node.js](https://nodejs.org/) and [NPM](https://www.npmjs.com/) in the versions listed under `engines` in `package.json`. Install the dependencies with `npm ci`. Three scripts are available:
 
-* `npm run prod` will compile assets for production, which includes compression and minification; code must be committed to this repository with the production configuration
+* `npm run build` will compile assets for production, which includes minification; the compiled assets must be committed to this repository with the production configuration
 * `npm run dev` will compile the assets without production optimizations
-* `npm run watch` is the same as the `dev` script but with the `--watch` flag passed
+* `npm run watch` is the same as the `dev` script but rebuilds whenever a source file changes
 
 This site makes use of [Subresource Integrity (SRI)](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity), therefore the integrity hashes must be regenerated after compiling assets. This can be done by running the `bin/console template:generate-sri` command.
 
