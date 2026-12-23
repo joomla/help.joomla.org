@@ -51,10 +51,10 @@ class DebugWebApplication extends WebApplication
         DebugBar $debugBar,
         ControllerResolverInterface $controllerResolver,
         RouterInterface $router,
-        Input $input = null,
-        Registry $config = null,
-        WebClient $client = null,
-        ResponseInterface $response = null
+        ?Input $input = null,
+        ?Registry $config = null,
+        ?WebClient $client = null,
+        ?ResponseInterface $response = null
     ) {
         $this->debugBar = $debugBar;
 
@@ -69,7 +69,9 @@ class DebugWebApplication extends WebApplication
      */
     protected function doExecute(): void
     {
-        $route = $this->router->parseRoute($this->get('uri.route'), $this->input->getMethod());
+        // joomla/router passes the path of the route to trim(), which fails if there is no path (e.g. "?task=findkey")
+        $path  = parse_url((string) $this->get('uri.route'), PHP_URL_PATH) ?: '/';
+        $route = $this->router->parseRoute($path, $this->input->getMethod());
 
         // Add variables to the input if not already set
         foreach ($route->getRouteVariables() as $key => $value) {

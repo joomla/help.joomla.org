@@ -41,7 +41,7 @@ class ManifestPathPackage extends PathPackage
         Package $decoratedPackage,
         string $basePath,
         VersionStrategyInterface $versionStrategy,
-        ContextInterface $context = null
+        ?ContextInterface $context = null
     ) {
         parent::__construct($basePath, $versionStrategy, $context);
 

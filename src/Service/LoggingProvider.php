@@ -15,6 +15,7 @@ namespace Joomla\Help\Service;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Monolog\Handler\StreamHandler;
+use Monolog\Level;
 use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
 use Monolog\Processor\WebProcessor;
@@ -56,11 +57,11 @@ class LoggingProvider implements ServiceProviderInterface
                 /** @var \Joomla\Registry\Registry $config */
                 $config = $container->get('config');
 
-                $level = strtoupper($config->get('log.application', $config->get('log.level', 'error')));
+                $level = $config->get('log.application', $config->get('log.level', 'error'));
 
                 return new StreamHandler(
                     JPATH_ROOT . '/logs/app.log',
-                    constant('\\Monolog\\Logger::' . $level)
+                    Level::fromName($level)
                 );
             }
         );

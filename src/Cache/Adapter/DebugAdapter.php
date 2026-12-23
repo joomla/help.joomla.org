@@ -66,7 +66,7 @@ class DebugAdapter implements AdapterInterface, CacheInterface, PruneableInterfa
      *
      * @return  mixed  The value corresponding to the provided key
      */
-    public function get(string $key, callable $callback, float $beta = null, array &$metadata = null): mixed
+    public function get(string $key, callable $callback, ?float $beta = null, ?array &$metadata = null): mixed
     {
         if (!$this->pool instanceof CacheInterface) {
             throw new \BadMethodCallException(

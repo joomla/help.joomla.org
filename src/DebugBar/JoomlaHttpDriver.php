@@ -44,11 +44,23 @@ class JoomlaHttpDriver implements HttpDriverInterface
      *
      * @return  void
      */
-    public function setHeaders(array $headers)
+    public function setHeaders(array $headers): void
     {
         foreach ($headers as $name => $value) {
             $this->application->setHeader($name, $value);
         }
+    }
+
+    /**
+     * Outputs content directly
+     *
+     * @param   string  $content  The content to output
+     *
+     * @return  void
+     */
+    public function output(string $content): void
+    {
+        echo $content;
     }
 
     /**
@@ -58,7 +70,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
      *
      * @return  boolean
      */
-    public function isSessionStarted()
+    public function isSessionStarted(): bool
     {
         return false;
     }
@@ -71,7 +83,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
      *
      * @return  void
      */
-    public function setSessionValue($name, $value)
+    public function setSessionValue(string $name, mixed $value): void
     {
     }
 
@@ -82,7 +94,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
      *
      * @return  boolean
      */
-    public function hasSessionValue($name)
+    public function hasSessionValue(string $name): bool
     {
         return false;
     }
@@ -94,7 +106,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
      *
      * @return  mixed
      */
-    public function getSessionValue($name)
+    public function getSessionValue(string $name): mixed
     {
         return null;
     }
@@ -106,7 +118,7 @@ class JoomlaHttpDriver implements HttpDriverInterface
      *
      * @return  void
      */
-    public function deleteSessionValue($name)
+    public function deleteSessionValue(string $name): void
     {
     }
 }
