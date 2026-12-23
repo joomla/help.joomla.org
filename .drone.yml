@@ -12,7 +12,7 @@ steps:
         path: /tmp/composer-cache
     commands:
       - composer validate --no-check-all --strict
-      - composer install --no-progress --no-suggest
+      - composer install --no-progress
 
   - name: php-cs-fixer
     image: joomlaprojects/docker-images:php8.3
@@ -54,6 +54,6 @@ volumes:
       path: /tmp/composer-cache
 ---
 kind: signature
-hmac: 4d2d1758fdb93cc3930dd90a85a00a312ac2631376b8fe1548349f44849f1c32
+hmac: 211754ffa86c90cd94ad2db482893daf039c6d8cfc342fcaf8050303eb955733
 
 ...
