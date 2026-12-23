@@ -58,8 +58,6 @@ class ApplicationProvider implements ServiceProviderInterface
                         $container->get('config')
                     );
 
-                    $application->httpVersion = '2';
-
                     // Inject extra services
                     $application->setDispatcher($container->get(DispatcherInterface::class));
                     $application->setLogger($container->get('monolog.logger.application'));
