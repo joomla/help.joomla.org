@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -19,128 +20,118 @@ use Psr\Cache\CacheItemPoolInterface;
  */
 class CdnRendererService
 {
-	/**
-	 * Cache pool
-	 *
-	 * @var  CacheItemPoolInterface
-	 */
-	private $cache;
+    /**
+     * Cache pool
+     *
+     * @var  CacheItemPoolInterface
+     */
+    private $cache;
 
-	/**
-	 * HTTP connector
-	 *
-	 * @var  Http
-	 */
-	private $http;
+    /**
+     * HTTP connector
+     *
+     * @var  Http
+     */
+    private $http;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   CacheItemPoolInterface  $cache  Cache pool
-	 * @param   Http                    $http   HTTP connector
-	 */
-	public function __construct(CacheItemPoolInterface $cache, Http $http)
-	{
-		$this->cache = $cache;
-		$this->http  = $http;
-	}
+    /**
+     * Constructor.
+     *
+     * @param   CacheItemPoolInterface  $cache  Cache pool
+     * @param   Http                    $http   HTTP connector
+     */
+    public function __construct(CacheItemPoolInterface $cache, Http $http)
+    {
+        $this->cache = $cache;
+        $this->http  = $http;
+    }
 
-	/**
-	 * Retrieve the template footer contents from the CDN.
-	 *
-	 * @return  string
-	 */
-	public function getCdnFooter() : string
-	{
-		$item = $this->cache->getItem('joomla.cdn.footer');
+    /**
+     * Retrieve the template footer contents from the CDN.
+     *
+     * @return  string
+     */
+    public function getCdnFooter(): string
+    {
+        $item = $this->cache->getItem('joomla.cdn.footer');
 
-		// Make sure we got a hit on the item, otherwise we'll have to re-cache
-		if ($item->isHit())
-		{
-			return $item->get();
-		}
+        // Make sure we got a hit on the item, otherwise we'll have to re-cache
+        if ($item->isHit()) {
+            return $item->get();
+        }
 
-		try
-		{
-			// Set a very short timeout to try and not bring the site down
-			$response = $this->http->get('https://cdn.joomla.org/template/renderer.php?section=footer', [], 2);
+        try {
+            // Set a very short timeout to try and not bring the site down
+            $response = $this->http->get('https://cdn.joomla.org/template/renderer.php?section=footer', [], 2);
 
-			if ($response->getStatusCode() !== 200)
-			{
-				return 'Could not load template section.';
-			}
+            if ($response->getStatusCode() !== 200) {
+                return 'Could not load template section.';
+            }
 
-			$body = (string) $response->getBody();
+            $body = (string) $response->getBody();
 
-			// Remove the login link
-			$body = str_replace("\t\t<li><a href=\"%loginroute%\">%logintext%</a></li>\n", '', $body);
+            // Remove the login link
+            $body = str_replace("\t\t<li><a href=\"%loginroute%\">%logintext%</a></li>\n", '', $body);
 
-			// Replace the placeholders
-			$body = strtr(
-				$body,
-				[
-					'%reportroute%' => 'https://github.com/joomla/joomla-websites/issues/new?title=[jhelp]%20&amp;body=Please%20describe%20the%20problem%20or%20your%20issue',
-					'%currentyear%' => date('Y'),
-				]
-			);
+            // Replace the placeholders
+            $body = strtr(
+                $body,
+                [
+                    '%reportroute%' => 'https://github.com/joomla/joomla-websites/issues/new?title=[jhelp]%20&amp;body=Please%20describe%20the%20problem%20or%20your%20issue',
+                    '%currentyear%' => date('Y'),
+                ]
+            );
 
-			$item->set($body);
-			$item->expiresAfter(null);
+            $item->set($body);
+            $item->expiresAfter(null);
 
-			$this->cache->save($item);
+            $this->cache->save($item);
 
-			return $body;
-		}
-		catch (\RuntimeException $e)
-		{
-			return 'Could not load template section.';
-		}
-	}
+            return $body;
+        } catch (\RuntimeException $e) {
+            return 'Could not load template section.';
+        }
+    }
 
-	/**
-	 * Retrieve the template mega menu from the CDN.
-	 *
-	 * @return  string
-	 */
-	public function getCdnMenu() : string
-	{
-		$item = $this->cache->getItem('joomla.cdn.menu');
+    /**
+     * Retrieve the template mega menu from the CDN.
+     *
+     * @return  string
+     */
+    public function getCdnMenu(): string
+    {
+        $item = $this->cache->getItem('joomla.cdn.menu');
 
-		// Make sure we got a hit on the item, otherwise we'll have to re-cache
-		if ($item->isHit())
-		{
-			return $item->get();
-		}
+        // Make sure we got a hit on the item, otherwise we'll have to re-cache
+        if ($item->isHit()) {
+            return $item->get();
+        }
 
-		try
-		{
-			// Set a very short timeout to try and not bring the site down
-			$response = $this->http->get('https://cdn.joomla.org/template/renderer.php?section=menu', [], 2);
+        try {
+            // Set a very short timeout to try and not bring the site down
+            $response = $this->http->get('https://cdn.joomla.org/template/renderer.php?section=menu', [], 2);
 
-			if ($response->getStatusCode() !== 200)
-			{
-				return 'Could not load template section.';
-			}
+            if ($response->getStatusCode() !== 200) {
+                return 'Could not load template section.';
+            }
 
-			$body = (string) $response->getBody();
+            $body = (string) $response->getBody();
 
-			// Remove the search module
-			$body = str_replace(
-				"\t<div id=\"nav-search\" class=\"navbar-search pull-right\">\n\t\t<jdoc:include type=\"modules\" name=\"position-0\" style=\"none\" />\n\t</div>\n",
-				'',
-				$body
-			);
+            // Remove the search module
+            $body = str_replace(
+                "\t<div id=\"nav-search\" class=\"navbar-search pull-right\">\n\t\t<jdoc:include type=\"modules\" name=\"position-0\" style=\"none\" />\n\t</div>\n",
+                '',
+                $body
+            );
 
-			$item->set($body);
-			$item->expiresAfter(null);
+            $item->set($body);
+            $item->expiresAfter(null);
 
-			$this->cache->save($item);
+            $this->cache->save($item);
 
-			return $body;
-		}
-		catch (\RuntimeException $e)
-		{
-			return 'Could not load template section.';
-		}
-	}
+            return $body;
+        } catch (\RuntimeException $e) {
+            return 'Could not load template section.';
+        }
+    }
 }

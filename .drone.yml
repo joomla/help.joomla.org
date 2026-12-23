@@ -14,6 +14,16 @@ steps:
       - composer validate --no-check-all --strict
       - composer install --no-progress --no-suggest
 
+  - name: php-cs-fixer
+    image: joomlaprojects/docker-images:php8.1
+    commands:
+      - vendor/bin/php-cs-fixer check --diff --show-progress=none
+
+  - name: phpstan
+    image: joomlaprojects/docker-images:php8.1
+    commands:
+      - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
   - name: npm
     image: node:24-alpine
     commands:
@@ -44,6 +54,6 @@ volumes:
       path: /tmp/composer-cache
 ---
 kind: signature
-hmac: ae9a13752950446358dbe7451e036e804e4c14bf882db9eb82ce4b8bf6eee9c4
+hmac: a46b0a8ee58e453e1bad43c7a5679dee339afac7342e4e170f81dfae6588c9b6
 
 ...

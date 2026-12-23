@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -20,16 +21,16 @@ use Twig\TwigFunction;
  */
 final class CdnExtension extends AbstractExtension
 {
-	/**
-	 * Returns a list of functions to add to the existing list.
-	 *
-	 * @return  TwigFunction[]  An array of functions.
-	 */
-	public function getFunctions()
-	{
-		return [
-			new TwigFunction('cdn_footer', [CdnRendererService::class, 'getCdnFooter'], ['is_safe' => ['html']]),
-			new TwigFunction('cdn_menu', [CdnRendererService::class, 'getCdnMenu'], ['is_safe' => ['html']]),
-		];
-	}
+    /**
+     * Returns a list of functions to add to the existing list.
+     *
+     * @return  TwigFunction[]  An array of functions.
+     */
+    public function getFunctions()
+    {
+        return [
+            new TwigFunction('cdn_footer', [CdnRendererService::class, 'getCdnFooter'], ['is_safe' => ['html']]),
+            new TwigFunction('cdn_menu', [CdnRendererService::class, 'getCdnMenu'], ['is_safe' => ['html']]),
+        ];
+    }
 }

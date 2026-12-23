@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -26,27 +27,26 @@ use Symfony\Component\Asset\VersionStrategy\JsonManifestVersionStrategy;
  */
 class AssetProvider implements ServiceProviderInterface
 {
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->share(
-			Packages::class,
-			static function (Container $container): Packages
-			{
-				/** @var AbstractApplication $app */
-				$app = $container->get(AbstractApplication::class);
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->share(
+            Packages::class,
+            static function (Container $container): Packages {
+                /** @var AbstractApplication $app */
+                $app = $container->get(AbstractApplication::class);
 
-				$context = new ApplicationContext($app);
+                $context = new ApplicationContext($app);
 
-				$mediaPath = $app->get('uri.media.path', '/media/');
+                $mediaPath = $app->get('uri.media.path', '/media/');
 
-				$defaultPackage = new PathPackage($mediaPath, new EmptyVersionStrategy, $context);
+                $defaultPackage = new PathPackage($mediaPath, new EmptyVersionStrategy(), $context);
 
                 $versionedPackage = new ManifestPathPackage(
                     $defaultPackage,
@@ -61,8 +61,8 @@ class AssetProvider implements ServiceProviderInterface
                         'versioned' => $versionedPackage,
                     ]
                 );
-			},
-			true
-		);
-	}
+            },
+            true
+        );
+    }
 }

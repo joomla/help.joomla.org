@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -32,85 +33,79 @@ use Symfony\Component\Console\Output\ConsoleOutput;
  */
 class ConsoleProvider implements ServiceProviderInterface
 {
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->share(
-			Application::class,
-			static function (Container $container): Application
-			{
-				$application = new Application(new ArgvInput, new ConsoleOutput, $container->get('config'));
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->share(
+            Application::class,
+            static function (Container $container): Application {
+                $application = new Application(new ArgvInput(), new ConsoleOutput(), $container->get('config'));
 
-				$application->setCommandLoader($container->get(LoaderInterface::class));
-				$application->setDispatcher($container->get(DispatcherInterface::class));
-				$application->setLogger($container->get(LoggerInterface::class));
-				$application->setName('Joomla! Help Website');
+                $application->setCommandLoader($container->get(LoaderInterface::class));
+                $application->setDispatcher($container->get(DispatcherInterface::class));
+                $application->setLogger($container->get(LoggerInterface::class));
+                $application->setName('Joomla! Help Website');
 
-				return $application;
-			},
-			true
-		);
+                return $application;
+            },
+            true
+        );
 
-		$container->alias(ContainerLoader::class, LoaderInterface::class)
-			->share(
-				LoaderInterface::class,
-				static function (Container $container): LoaderInterface
-				{
-					$mapping = [
-						ClearCacheCommand::getDefaultName()   => ClearCacheCommand::class,
+        $container->alias(ContainerLoader::class, LoaderInterface::class)
+            ->share(
+                LoaderInterface::class,
+                static function (Container $container): LoaderInterface {
+                    $mapping = [
+                        ClearCacheCommand::getDefaultName()   => ClearCacheCommand::class,
                         GenerateSriCommand::getDefaultName()  => GenerateSriCommand::class,
-						ResetCacheCommand::getDefaultName()   => ResetCacheCommand::class,
-						UpdateServerCommand::getDefaultName() => UpdateServerCommand::class,
-					];
+                        ResetCacheCommand::getDefaultName()   => ResetCacheCommand::class,
+                        UpdateServerCommand::getDefaultName() => UpdateServerCommand::class,
+                    ];
 
-					return new ContainerLoader($container, $mapping);
-				},
-				true
-			);
+                    return new ContainerLoader($container, $mapping);
+                },
+                true
+            );
 
-		$container->share(
-			ClearCacheCommand::class,
-			static function (Container $container): ClearCacheCommand
-			{
-				return new ClearCacheCommand($container->get(CacheItemPoolInterface::class));
-			},
-			true
-		);
+        $container->share(
+            ClearCacheCommand::class,
+            static function (Container $container): ClearCacheCommand {
+                return new ClearCacheCommand($container->get(CacheItemPoolInterface::class));
+            },
+            true
+        );
 
-		$container->share(
+        $container->share(
             GenerateSriCommand::class,
-			static function (Container $container): GenerateSriCommand
-			{
-				return new GenerateSriCommand;
-			},
-			true
-		);
+            static function (Container $container): GenerateSriCommand {
+                return new GenerateSriCommand();
+            },
+            true
+        );
 
-		$container->share(
-			ResetCacheCommand::class,
-			static function (Container $container): ResetCacheCommand
-			{
-				return new ResetCacheCommand(
-					$container->get(RendererInterface::class),
-					$container->get('config')
-				);
-			},
-			true
-		);
+        $container->share(
+            ResetCacheCommand::class,
+            static function (Container $container): ResetCacheCommand {
+                return new ResetCacheCommand(
+                    $container->get(RendererInterface::class),
+                    $container->get('config')
+                );
+            },
+            true
+        );
 
-		$container->share(
-			UpdateServerCommand::class,
-			static function (Container $container): UpdateServerCommand
-			{
-				return new UpdateServerCommand;
-			},
-			true
-		);
-	}
+        $container->share(
+            UpdateServerCommand::class,
+            static function (Container $container): UpdateServerCommand {
+                return new UpdateServerCommand();
+            },
+            true
+        );
+    }
 }

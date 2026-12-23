@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -20,52 +21,52 @@ use Joomla\View\HtmlView;
  */
 class HelpScreenHtmlView extends HtmlView
 {
-	/**
-	 * The model object.
-	 *
-	 * @var  HelpScreenModel
-	 */
-	protected $model;
+    /**
+     * The model object.
+     *
+     * @var  HelpScreenModel
+     */
+    protected $model;
 
-	/**
-	 * Instantiate the view.
-	 *
-	 * @param   HelpScreenModel    $model     The model object.
-	 * @param   RendererInterface  $renderer  The renderer object.
-	 */
-	public function __construct(HelpScreenModel $model, RendererInterface $renderer)
-	{
-		parent::__construct($renderer);
+    /**
+     * Instantiate the view.
+     *
+     * @param   HelpScreenModel    $model     The model object.
+     * @param   RendererInterface  $renderer  The renderer object.
+     */
+    public function __construct(HelpScreenModel $model, RendererInterface $renderer)
+    {
+        parent::__construct($renderer);
 
-		$this->model = $model;
-	}
+        $this->model = $model;
+    }
 
-	/**
-	 * Get the view's model
-	 *
-	 * @return  HelpScreenModel
-	 */
-	public function getModel() : HelpScreenModel
-	{
-		return $this->model;
-	}
+    /**
+     * Get the view's model
+     *
+     * @return  HelpScreenModel
+     */
+    public function getModel(): HelpScreenModel
+    {
+        return $this->model;
+    }
 
-	/**
-	 * Method to render the view.
-	 *
-	 * @return  string  The rendered view.
-	 */
-	public function render() : string
-	{
-		$this->setData(
-			[
-				'page'      => $this->getModel()->getPage(),
-				'page_name' => $this->getModel()->getPageUrlSlug(),
-				'title'     => $this->getModel()->getTitle(),
-				'wiki_url'  => $this->getModel()->getWikiUrl(),
-			]
-		);
+    /**
+     * Method to render the view.
+     *
+     * @return  string  The rendered view.
+     */
+    public function render(): string
+    {
+        $this->setData(
+            [
+                'page'      => $this->getModel()->getPage(),
+                'page_name' => $this->getModel()->getPageUrlSlug(),
+                'title'     => $this->getModel()->getTitle(),
+                'wiki_url'  => $this->getModel()->getWikiUrl(),
+            ]
+        );
 
-		return parent::render();
-	}
+        return parent::render();
+    }
 }

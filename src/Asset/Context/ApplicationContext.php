@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -11,7 +12,7 @@
 
 namespace Joomla\Help\Asset\Context;
 
-use Joomla\Application\ApplicationInterface;
+use Joomla\Application\ConfigurationAwareApplicationInterface;
 use Joomla\Application\WebApplicationInterface;
 use Symfony\Component\Asset\Context\ContextInterface;
 
@@ -20,45 +21,44 @@ use Symfony\Component\Asset\Context\ContextInterface;
  */
 class ApplicationContext implements ContextInterface
 {
-	/**
-	 * Application object
-	 *
-	 * @var  ApplicationInterface
-	 */
-	private $app;
+    /**
+     * Application object
+     *
+     * @var  ConfigurationAwareApplicationInterface
+     */
+    private $app;
 
-	/**
-	 * Constructor
-	 *
-	 * @param   ApplicationInterface  $app  The application object
-	 */
-	public function __construct(ApplicationInterface $app)
-	{
-		$this->app = $app;
-	}
+    /**
+     * Constructor
+     *
+     * @param   ConfigurationAwareApplicationInterface  $app  The application object
+     */
+    public function __construct(ConfigurationAwareApplicationInterface $app)
+    {
+        $this->app = $app;
+    }
 
-	/**
-	 * Gets the base path.
-	 *
-	 * @return  string  The base path
-	 */
-	public function getBasePath(): string
-	{
-		return rtrim($this->app->get('uri.base.path'), '/');
-	}
+    /**
+     * Gets the base path.
+     *
+     * @return  string  The base path
+     */
+    public function getBasePath(): string
+    {
+        return rtrim($this->app->get('uri.base.path'), '/');
+    }
 
-	/**
-	 * Checks whether the request is secure or not.
-	 *
-	 * @return  boolean
-	 */
-	public function isSecure(): bool
-	{
-		if ($this->app instanceof WebApplicationInterface)
-		{
-			return $this->app->isSslConnection();
-		}
+    /**
+     * Checks whether the request is secure or not.
+     *
+     * @return  boolean
+     */
+    public function isSecure(): bool
+    {
+        if ($this->app instanceof WebApplicationInterface) {
+            return $this->app->isSslConnection();
+        }
 
-		return false;
-	}
+        return false;
+    }
 }

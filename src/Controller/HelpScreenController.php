@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -25,103 +26,95 @@ use Psr\Cache\CacheItemPoolInterface;
  */
 class HelpScreenController extends AbstractController
 {
-	/**
-	 * The cache item pool.
-	 *
-	 * @var  CacheItemPoolInterface
-	 */
-	private $cache;
+    /**
+     * The cache item pool.
+     *
+     * @var  CacheItemPoolInterface
+     */
+    private $cache;
 
-	/**
-	 * The view to render.
-	 *
-	 * @var  HelpScreenHtmlView
-	 */
-	private $view;
+    /**
+     * The view to render.
+     *
+     * @var  HelpScreenHtmlView
+     */
+    private $view;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   HelpScreenHtmlView      $view   The view to render.
-	 * @param   CacheItemPoolInterface  $cache  The cache item pool.
-	 */
-	public function __construct(HelpScreenHtmlView $view, CacheItemPoolInterface $cache)
-	{
-		$this->cache = $cache;
-		$this->view  = $view;
-	}
+    /**
+     * Constructor.
+     *
+     * @param   HelpScreenHtmlView      $view   The view to render.
+     * @param   CacheItemPoolInterface  $cache  The cache item pool.
+     */
+    public function __construct(HelpScreenHtmlView $view, CacheItemPoolInterface $cache)
+    {
+        $this->cache = $cache;
+        $this->view  = $view;
+    }
 
-	/**
-	 * Execute the controller.
-	 *
-	 * @return  boolean
-	 */
-	public function execute() : bool
-	{
-		// Enable browser caching
-		$this->getApplication()->allowCache(true);
+    /**
+     * Execute the controller.
+     *
+     * @return  boolean
+     */
+    public function execute(): bool
+    {
+        // Enable browser caching
+        $this->getApplication()->allowCache(true);
 
-		// Set the layout for the view
-		$this->view->setLayout('helpscreen/live.html.twig');
+        // Set the layout for the view
+        $this->view->setLayout('helpscreen/live.html.twig');
 
-		// Store data into the model
-		$state = $this->view->getModel()->getState();
+        // Store data into the model
+        $state = $this->view->getModel()->getState();
 
-		$keyref = $this->getInput()->getString('keyref', 'Main_Page');
+        $keyref = $this->getInput()->getString('keyref', 'Main_Page');
 
-		if (!$keyref)
-		{
-			throw new \InvalidArgumentException('Invalid "keyref" argument');
-		}
+        if (!$keyref) {
+            throw new \InvalidArgumentException('Invalid "keyref" argument');
+        }
 
-		$state->set('page', $keyref);
+        $state->set('page', $keyref);
 
-		// If the language is part of the keyref, ignore the language parameter and extract it from the keyref
-		$langPos = strpos($keyref, '/');
+        // If the language is part of the keyref, ignore the language parameter and extract it from the keyref
+        $langPos = strpos($keyref, '/');
 
-		if ($langPos !== false)
-		{
-			$lang   = substr($keyref, $langPos + 1);
-			$keyref = substr($keyref, 0, $langPos);
+        if ($langPos !== false) {
+            $lang   = substr($keyref, $langPos + 1);
+            $keyref = substr($keyref, 0, $langPos);
 
-			$state->set('page', $keyref);
-			$state->set('lang', $lang);
+            $state->set('page', $keyref);
+            $state->set('lang', $lang);
 
-		}
-		else
-		{
-			$lang = $this->getInput()->getString('lang', 'en');
+        } else {
+            $lang = $this->getInput()->getString('lang', 'en');
 
-			if ($lang)
-			{
-				$state->set('lang', $lang);
-			}
-		}
+            if ($lang) {
+                $state->set('lang', $lang);
+            }
+        }
 
-		$state->set('max_redirects', $this->getApplication()->get('help.wiki_max_redirects', 5));
+        $state->set('max_redirects', $this->getApplication()->get('help.wiki_max_redirects', 5));
 
-		$this->view->getModel()->setCurrentUri(new Uri($this->getApplication()->get('uri.request')));
-		$this->view->getModel()->setWikiUrl($this->getApplication()->get('help.wiki', 'https://docs.joomla.org'));
+        $this->view->getModel()->setCurrentUri(new Uri($this->getApplication()->get('uri.request')));
+        $this->view->getModel()->setWikiUrl($this->getApplication()->get('help.wiki', 'https://docs.joomla.org'));
 
-		$item = $this->cache->getItem('wiki.page-' . strtolower(str_replace(':', '_', $keyref)) . '.lang-' . strtolower($lang));
+        $item = $this->cache->getItem('wiki.page-' . strtolower(str_replace(':', '_', $keyref)) . '.lang-' . strtolower($lang));
 
-		// Make sure we got a hit on the item, otherwise we'll have to re-cache
-		if ($item->isHit())
-		{
-			$body = $item->get();
-		}
-		else
-		{
-			$body = $this->view->render();
+        // Make sure we got a hit on the item, otherwise we'll have to re-cache
+        if ($item->isHit()) {
+            $body = $item->get();
+        } else {
+            $body = $this->view->render();
 
-			$item->set($body);
-			$item->expiresAfter(null);
+            $item->set($body);
+            $item->expiresAfter(null);
 
-			$this->cache->save($item);
-		}
+            $this->cache->save($item);
+        }
 
-		$this->getApplication()->setResponse(new HtmlResponse($body));
+        $this->getApplication()->setResponse(new HtmlResponse($body));
 
-		return true;
-	}
+        return true;
+    }
 }

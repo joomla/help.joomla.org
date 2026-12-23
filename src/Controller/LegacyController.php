@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -24,44 +25,41 @@ use Laminas\Diactoros\Response\RedirectResponse;
  */
 class LegacyController extends AbstractController
 {
-	/**
-	 * The template renderer.
-	 *
-	 * @var  RendererInterface
-	 */
-	private $renderer;
+    /**
+     * The template renderer.
+     *
+     * @var  RendererInterface
+     */
+    private $renderer;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   RendererInterface  $renderer  The template renderer.
-	 */
-	public function __construct(RendererInterface $renderer)
-	{
-		$this->renderer = $renderer;
-	}
+    /**
+     * Constructor.
+     *
+     * @param   RendererInterface  $renderer  The template renderer.
+     */
+    public function __construct(RendererInterface $renderer)
+    {
+        $this->renderer = $renderer;
+    }
 
-	/**
-	 * Execute the controller.
-	 *
-	 * @return  boolean
-	 */
-	public function execute() : bool
-	{
-		// Enable browser caching
-		$this->getApplication()->allowCache(true);
+    /**
+     * Execute the controller.
+     *
+     * @return  boolean
+     */
+    public function execute(): bool
+    {
+        // Enable browser caching
+        $this->getApplication()->allowCache(true);
 
-		if ($this->getInput()->getString('task', 'display') === 'findkey')
-		{
-			// Render the notice for Joomla! 1.0 and 1.5 sites
-			$this->getApplication()->setResponse(new HtmlResponse($this->renderer->render('helpscreen/eol.html.twig')));
-		}
-		else
-		{
-			// Redirect to the documentation wiki
-			$this->getApplication()->setResponse(new RedirectResponse('https://docs.joomla.org', 301));
-		}
+        if ($this->getInput()->getString('task', 'display') === 'findkey') {
+            // Render the notice for Joomla! 1.0 and 1.5 sites
+            $this->getApplication()->setResponse(new HtmlResponse($this->renderer->render('helpscreen/eol.html.twig')));
+        } else {
+            // Redirect to the documentation wiki
+            $this->getApplication()->setResponse(new RedirectResponse('https://docs.joomla.org', 301));
+        }
 
-		return true;
-	}
+        return true;
+    }
 }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Joomla! Help Site
  *
@@ -20,46 +21,44 @@ use Joomla\Registry\Registry;
  */
 class ConfigProvider implements ServiceProviderInterface
 {
-	/**
-	 * Path to the config file.
-	 *
-	 * @var  string
-	 */
-	private $file;
+    /**
+     * Path to the config file.
+     *
+     * @var  string
+     */
+    private $file;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param   string  $file  Path to the config file.
-	 *
-	 * @throws  \RuntimeException
-	 */
-	public function __construct($file)
-	{
-		$this->file = $file;
-	}
+    /**
+     * Constructor.
+     *
+     * @param   string  $file  Path to the config file.
+     *
+     * @throws  \RuntimeException
+     */
+    public function __construct($file)
+    {
+        $this->file = $file;
+    }
 
-	/**
-	 * Registers the service provider with a DI container.
-	 *
-	 * @param   Container  $container  The DI container.
-	 *
-	 * @return  void
-	 */
-	public function register(Container $container)
-	{
-		$container->share(
-			'config',
-			function (): Registry
-			{
-				// Verify the configuration exists and is readable.
-				if (!is_readable($this->file))
-				{
-					throw new \RuntimeException('Configuration file does not exist or is unreadable.');
-				}
+    /**
+     * Registers the service provider with a DI container.
+     *
+     * @param   Container  $container  The DI container.
+     *
+     * @return  void
+     */
+    public function register(Container $container)
+    {
+        $container->share(
+            'config',
+            function (): Registry {
+                // Verify the configuration exists and is readable.
+                if (!is_readable($this->file)) {
+                    throw new \RuntimeException('Configuration file does not exist or is unreadable.');
+                }
 
-				return (new Registry)->loadFile($this->file);
-			}
-		);
-	}
+                return (new Registry())->loadFile($this->file);
+            }
+        );
+    }
 }
