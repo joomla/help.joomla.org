@@ -60,14 +60,10 @@ class CacheProvider implements ServiceProviderInterface
                                 $path = sys_get_temp_dir();
                             }
 
-                            // If the path is relative, make it absolute... Sorry Windows users, this breaks support for your environment
-                            if (substr($path, 0, 1) !== '/') {
+                            // If the path is relative, make it absolute (absolute paths start with "/", "\" or a Windows drive letter)
+                            if (!preg_match('#^([/\\\\]|[a-zA-Z]:[/\\\\])#', $path)) {
                                 $path = JPATH_ROOT . '/' . $path;
                             }
-
-                            $options = [
-                                'file.path' => $path,
-                            ];
 
                             return new FilesystemAdapter($namespace, $lifetime, $path);
 
