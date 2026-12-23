@@ -64,6 +64,12 @@ class GenerateSriCommand extends AbstractCommand
 
         $manifest = json_decode($manifestData, true);
 
+        if (!\is_array($manifest)) {
+            $symfonyStyle->error('The asset manifest file does not contain valid JSON data.');
+
+            return 1;
+        }
+
         $sriData = [];
 
         foreach (array_keys($manifest) as $file) {
@@ -89,7 +95,7 @@ class GenerateSriCommand extends AbstractCommand
             ];
         }
 
-        if (!file_put_contents($sriManifestFile, json_encode($sriData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES))) {
+        if (file_put_contents($sriManifestFile, json_encode($sriData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) === false) {
             $symfonyStyle->error('The SRI manifest data was not saved.');
 
             return 1;
