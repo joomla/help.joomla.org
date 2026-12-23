@@ -96,22 +96,12 @@ class ApplicationProvider implements ServiceProviderInterface
                         new Route(['GET', 'HEAD'], '/', LegacyController::class)
                     );
 
-                    $router->get(
-                        '/proxy',
-                        HelpScreenController::class,
-                        [],
-                        [
-                            '_proxy' => true,
-                        ]
+                    $router->addRoute(
+                        new Route(['GET', 'HEAD'], '/proxy', HelpScreenController::class, [], ['_proxy' => true])
                     );
 
-                    $router->get(
-                        '/proxy/index.php',
-                        HelpScreenController::class,
-                        [],
-                        [
-                            '_proxy' => true,
-                        ]
+                    $router->addRoute(
+                        new Route(['GET', 'HEAD'], '/proxy/index.php', HelpScreenController::class, [], ['_proxy' => true])
                     );
 
                     $router->get(
