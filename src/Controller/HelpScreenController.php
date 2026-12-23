@@ -76,10 +76,11 @@ class HelpScreenController extends AbstractController
 
         $state->set('page', $keyref);
 
-        // If the language is part of the keyref, ignore the language parameter and extract it from the keyref
-        $langPos = strpos($keyref, '/');
+        // If the language is part of the keyref, ignore the language parameter and extract it from the keyref.
+        // Only the last part of the keyref can be a language code, other parts are subpages.
+        $langPos = strrpos($keyref, '/');
 
-        if ($langPos !== false) {
+        if ($langPos !== false && preg_match('/^[a-z]{2,3}(-[a-z0-9]+)*$/', substr($keyref, $langPos + 1))) {
             $lang   = substr($keyref, $langPos + 1);
             $keyref = substr($keyref, 0, $langPos);
 
@@ -99,7 +100,8 @@ class HelpScreenController extends AbstractController
         $this->view->getModel()->setCurrentUri(new Uri($this->getApplication()->get('uri.request')));
         $this->view->getModel()->setWikiUrl($this->getApplication()->get('help.wiki', 'https://docs.joomla.org'));
 
-        $item = $this->cache->getItem('wiki.page-' . strtolower(str_replace(':', '_', $keyref)) . '.lang-' . strtolower($lang));
+        // Titles can contain characters which are not allowed in cache keys
+        $item = $this->cache->getItem('wiki.page-' . hash('sha256', json_encode([$keyref, $lang])));
 
         // Make sure we got a hit on the item, otherwise we'll have to re-cache
         if ($item->isHit()) {

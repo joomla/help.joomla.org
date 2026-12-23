@@ -375,8 +375,8 @@ class HelpScreenModel implements StatefulModelInterface
         // Build the lookup title
         $title = $keyref;
 
-        // Append the language code if present and not already part of the keyref
-        if (!empty($lang) && strpos($title, '/') === false) {
+        // Append the language code if present
+        if (!empty($lang)) {
             $title .= "/$lang";
         }
 
