@@ -27,11 +27,11 @@ use Joomla\Help\WebApplication;
 use Joomla\Http\Http;
 use Joomla\Input\Input;
 use Joomla\Registry\Registry;
-use Joomla\Renderer\RendererInterface;
 use Joomla\Router\Route;
 use Joomla\Router\Router;
 use Joomla\Router\RouterInterface;
 use Psr\Cache\CacheItemPoolInterface;
+use Twig\Environment;
 
 /**
  * Application service provider
@@ -155,7 +155,7 @@ class ApplicationProvider implements ServiceProviderInterface
             LegacyController::class,
             static function (Container $container): LegacyController {
                 $controller = new LegacyController(
-                    $container->get(RendererInterface::class)
+                    $container->get(Environment::class)
                 );
 
                 $controller->setApplication($container->get(WebApplication::class));
@@ -180,7 +180,7 @@ class ApplicationProvider implements ServiceProviderInterface
             static function (Container $container): HelpScreenHtmlView {
                 return new HelpScreenHtmlView(
                     $container->get(HelpScreenModel::class),
-                    $container->get(RendererInterface::class)
+                    $container->get(Environment::class)
                 );
             }
         );

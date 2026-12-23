@@ -23,8 +23,6 @@ use Joomla\Help\Twig\Service\RoutingService;
 use Joomla\Help\WebApplication;
 use Joomla\Http\Http;
 use Joomla\Preload\PreloadManager;
-use Joomla\Renderer\RendererInterface;
-use Joomla\Renderer\TwigRenderer;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Asset\Packages;
 use Twig\Cache\CacheInterface;
@@ -50,14 +48,6 @@ class TemplatingProvider implements ServiceProviderInterface
      */
     public function register(Container $container)
     {
-        $container->share(
-            RendererInterface::class,
-            static function (Container $container): RendererInterface {
-                return new TwigRenderer($container->get(Environment::class));
-            },
-            true
-        );
-
         $container->share(
             CacheInterface::class,
             static function (Container $container): CacheInterface {

@@ -22,11 +22,11 @@ use Joomla\Help\Command\ClearCacheCommand;
 use Joomla\Help\Command\GenerateSriCommand;
 use Joomla\Help\Command\Twig\ResetCacheCommand;
 use Joomla\Help\Command\UpdateServerCommand;
-use Joomla\Renderer\RendererInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
+use Twig\Environment;
 
 /**
  * Console service provider
@@ -93,7 +93,7 @@ class ConsoleProvider implements ServiceProviderInterface
             ResetCacheCommand::class,
             static function (Container $container): ResetCacheCommand {
                 return new ResetCacheCommand(
-                    $container->get(RendererInterface::class),
+                    $container->get(Environment::class),
                     $container->get('config')
                 );
             },

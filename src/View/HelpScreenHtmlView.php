@@ -13,14 +13,21 @@
 namespace Joomla\Help\View;
 
 use Joomla\Help\Model\HelpScreenModel;
-use Joomla\Renderer\RendererInterface;
-use Joomla\View\HtmlView;
+use Joomla\View\AbstractView;
+use Twig\Environment;
 
 /**
  * View to render Joomla! help screens
  */
-class HelpScreenHtmlView extends HtmlView
+class HelpScreenHtmlView extends AbstractView
 {
+    /**
+     * The view layout (Twig template).
+     *
+     * @var  string
+     */
+    protected $layout = 'helpscreen/live.html.twig';
+
     /**
      * The model object.
      *
@@ -29,16 +36,46 @@ class HelpScreenHtmlView extends HtmlView
     protected $model;
 
     /**
+     * The Twig environment.
+     *
+     * @var  Environment
+     */
+    private $twig;
+
+    /**
      * Instantiate the view.
      *
-     * @param   HelpScreenModel    $model     The model object.
-     * @param   RendererInterface  $renderer  The renderer object.
+     * @param   HelpScreenModel  $model  The model object.
+     * @param   Environment      $twig   The Twig environment.
      */
-    public function __construct(HelpScreenModel $model, RendererInterface $renderer)
+    public function __construct(HelpScreenModel $model, Environment $twig)
     {
-        parent::__construct($renderer);
-
         $this->model = $model;
+        $this->twig  = $twig;
+    }
+
+    /**
+     * Method to get the view layout.
+     *
+     * @return  string  The layout name.
+     */
+    public function getLayout(): string
+    {
+        return $this->layout;
+    }
+
+    /**
+     * Method to set the view layout.
+     *
+     * @param   string  $layout  The layout name.
+     *
+     * @return  $this
+     */
+    public function setLayout(string $layout): self
+    {
+        $this->layout = $layout;
+
+        return $this;
     }
 
     /**
@@ -67,6 +104,6 @@ class HelpScreenHtmlView extends HtmlView
             ]
         );
 
-        return parent::render();
+        return $this->twig->render($this->getLayout(), $this->getData());
     }
 }

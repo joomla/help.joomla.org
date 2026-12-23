@@ -18,7 +18,6 @@
         "joomla/model": "^3.0",
         "joomla/preload": "^3.0",
         "joomla/registry": "^3.0",
-        "joomla/renderer": "^3.0",
         "joomla/router": "^3.0",
         "joomla/string": "^3.0",
         "joomla/uri": "^3.0",
