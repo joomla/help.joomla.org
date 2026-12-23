@@ -13,9 +13,9 @@
 namespace Joomla\Help\Controller;
 
 use Joomla\Controller\AbstractController;
-use Joomla\Renderer\RendererInterface;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\RedirectResponse;
+use Twig\Environment;
 
 /**
  * Controller to catch legacy help.joomla.org routes
@@ -26,20 +26,20 @@ use Laminas\Diactoros\Response\RedirectResponse;
 class LegacyController extends AbstractController
 {
     /**
-     * The template renderer.
+     * The Twig environment.
      *
-     * @var  RendererInterface
+     * @var  Environment
      */
-    private $renderer;
+    private $twig;
 
     /**
      * Constructor.
      *
-     * @param   RendererInterface  $renderer  The template renderer.
+     * @param   Environment  $twig  The Twig environment.
      */
-    public function __construct(RendererInterface $renderer)
+    public function __construct(Environment $twig)
     {
-        $this->renderer = $renderer;
+        $this->twig = $twig;
     }
 
     /**
@@ -54,7 +54,7 @@ class LegacyController extends AbstractController
 
         if ($this->getInput()->getString('task', 'display') === 'findkey') {
             // Render the notice for Joomla! 1.0 and 1.5 sites
-            $this->getApplication()->setResponse(new HtmlResponse($this->renderer->render('helpscreen/eol.html.twig')));
+            $this->getApplication()->setResponse(new HtmlResponse($this->twig->render('helpscreen/eol.html.twig')));
         } else {
             // Redirect to the documentation wiki
             $this->getApplication()->setResponse(new RedirectResponse('https://docs.joomla.org', 301));

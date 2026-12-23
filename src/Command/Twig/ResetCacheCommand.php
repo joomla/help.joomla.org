@@ -15,10 +15,10 @@ namespace Joomla\Help\Command\Twig;
 use Joomla\Console\Command\AbstractCommand;
 use Joomla\Filesystem\Folder;
 use Joomla\Registry\Registry;
-use Joomla\Renderer\TwigRenderer;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Twig\Environment;
 use Twig\Error\Error as TwigError;
 
 /**
@@ -34,11 +34,11 @@ class ResetCacheCommand extends AbstractCommand
     protected static $defaultName = 'twig:reset-cache';
 
     /**
-     * The template renderer
+     * The Twig environment
      *
-     * @var  TwigRenderer
+     * @var  Environment
      */
-    private $renderer;
+    private $twig;
 
     /**
      * The application configuration registry
@@ -50,13 +50,13 @@ class ResetCacheCommand extends AbstractCommand
     /**
      * Instantiate the command.
      *
-     * @param   TwigRenderer  $renderer  The template renderer
-     * @param   Registry      $config    The application configuration registry
+     * @param   Environment  $twig    The Twig environment
+     * @param   Registry     $config  The application configuration registry
      */
-    public function __construct(TwigRenderer $renderer, Registry $config)
+    public function __construct(Environment $twig, Registry $config)
     {
-        $this->renderer = $renderer;
-        $this->config   = $config;
+        $this->twig   = $twig;
+        $this->config = $config;
 
         parent::__construct();
     }
@@ -97,7 +97,7 @@ class ResetCacheCommand extends AbstractCommand
         $files = Folder::files(JPATH_ROOT . '/templates', '.twig', true, true);
 
         // Load each template now
-        $engine       = $this->renderer->getRenderer();
+        $engine       = $this->twig;
         $errorFiles   = [];
 
         foreach ($files as $file) {
