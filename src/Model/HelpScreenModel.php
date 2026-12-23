@@ -110,14 +110,9 @@ class HelpScreenModel implements StatefulModelInterface
      */
     public function getPage(): string
     {
-        $this->requestPage($this->getState()->get('page'), $this->getState()->get('lang'));
+        $lang = (string) $this->getState()->get('lang', '');
 
-        // If a language coded page was not found, try to fall back to English.
-        if (isset($this->responseBody['error']) && $this->responseBody['error']['code'] === 'missingtitle') {
-            if ($this->getState()->get('lang') !== null) {
-                $this->requestPage($this->getState()->get('page'));
-            }
-        }
+        $this->requestTranslatedPage($this->getState()->get('page'), $lang);
 
         $this->processResponse();
 
@@ -126,7 +121,10 @@ class HelpScreenModel implements StatefulModelInterface
         $i   = 0;
 
         while (($redirect = $this->isRedirect()) && $i < $max) {
-            $this->requestPage($redirect);
+            // The target is taken from a link: decode HTML entities and remove the section anchor
+            $redirect = explode('#', html_entity_decode($redirect, ENT_QUOTES | ENT_HTML5, 'UTF-8'), 2)[0];
+
+            $this->requestTranslatedPage($redirect, $lang);
 
             $this->processResponse();
         }
@@ -356,6 +354,24 @@ class HelpScreenModel implements StatefulModelInterface
             '$4',
             $this->page
         );
+    }
+
+    /**
+     * Request a page in the given language from the MediaWiki API, falling back to English if there is no translation.
+     *
+     * @param   string  $keyref  Key reference of help page to retrieve.
+     * @param   string  $lang    An optional language code for requesting a translated page.
+     *
+     * @return  void
+     */
+    private function requestTranslatedPage(string $keyref, string $lang): void
+    {
+        $this->requestPage($keyref, $lang);
+
+        // If a language coded page was not found, try to fall back to English.
+        if ($lang !== '' && isset($this->responseBody['error']) && $this->responseBody['error']['code'] === 'missingtitle') {
+            $this->requestPage($keyref);
+        }
     }
 
     /**
