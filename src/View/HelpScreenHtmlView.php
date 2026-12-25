@@ -89,20 +89,34 @@ class HelpScreenHtmlView extends AbstractView
     }
 
     /**
+     * Fetch the page data from the model.
+     *
+     * @return  array  The template data for the page
+     *
+     * @throws  \RuntimeException
+     */
+    public function fetchPageData(): array
+    {
+        return [
+            'page'      => $this->getModel()->getPage(),
+            'page_name' => $this->getModel()->getPageUrlSlug(),
+            'title'     => $this->getModel()->getTitle(),
+            'wiki_url'  => $this->getModel()->getWikiUrl(),
+        ];
+    }
+
+    /**
      * Method to render the view.
+     *
+     * If no data has been set, the page data is fetched from the model.
      *
      * @return  string  The rendered view.
      */
     public function render(): string
     {
-        $this->setData(
-            [
-                'page'      => $this->getModel()->getPage(),
-                'page_name' => $this->getModel()->getPageUrlSlug(),
-                'title'     => $this->getModel()->getTitle(),
-                'wiki_url'  => $this->getModel()->getWikiUrl(),
-            ]
-        );
+        if (!$this->getData()) {
+            $this->setData($this->fetchPageData());
+        }
 
         return $this->twig->render($this->getLayout(), $this->getData());
     }

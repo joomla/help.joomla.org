@@ -9,6 +9,7 @@
     "cache": {
         "enabled": false,
         "lifetime": 900,
+        "stale_lifetime": 86400,
         "adapter": "file",
         "namespace": "jhelp"
     },
