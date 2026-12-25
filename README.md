@@ -15,6 +15,12 @@ This application is the code powering the [help.joomla.org](https://help.joomla.
 2. Run the `composer install` command to install all dependencies
 3. Copy `etc/config.dist.json` to `etc/config.json` and configure your environment
 
+## Checks
+
+* `composer test` runs the PHPUnit tests
+* `composer phpstan` runs the static analysis
+* `composer cs:check` checks the code style, `composer cs:fix` fixes it
+
 ## Modifying Web Assets
 
 The web assets (CSS and images) are compiled and processed with [Vite](https://vite.dev/). The primary source for all assets is the `assets` directory; the build places the compiled assets into the `www/media` directory, together with `www/media/manifest.json`, which holds the cache-busting hashes used by the application.

@@ -11,6 +11,7 @@ $finder = (new PhpCsFixer\Finder())
     ->in([
         __DIR__ . '/bin',
         __DIR__ . '/src',
+        __DIR__ . '/tests',
         __DIR__ . '/www',
     ])
     // bin/console has no .php extension
