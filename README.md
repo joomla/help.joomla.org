@@ -33,7 +33,8 @@ The application optionally supports several additional configuration values whic
 
 * Caching - The `symfony/cache` package is used to provide a caching API to store data. The supported configuration values are under the `cache` key in the configuration and include:
     * `enabled` - Is the cache enabled?
-    * `lifetime` - The lifetime (in seconds) of the cache data
+    * `lifetime` - The lifetime (in seconds) of the cache data; help screens are also cached by browsers and proxies for this time
+    * `stale_lifetime` - How long (in seconds) a help screen is kept after its lifetime; if the wiki can't be reached when it is refreshed, the stale copy is shown, defaults to 86400
     * `adapter` - The cache adapter to use; the currently supported values can be found in the [CacheProvider](src/Service/CacheProvider.php)
     * `namespace` - A unique namespace (or key prefix) for the application's cache, useful if using a shared cache source with other systems
 * Debug - The `system.debug` configuration key can be set to true or false to enable the application's debug mode

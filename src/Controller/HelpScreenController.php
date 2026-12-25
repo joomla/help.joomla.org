@@ -15,6 +15,7 @@ namespace Joomla\Help\Controller;
 use Joomla\Controller\AbstractController;
 use Joomla\Help\View\HelpScreenHtmlView;
 use Joomla\Uri\Uri;
+use Laminas\Diactoros\Response\EmptyResponse;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Psr\Cache\CacheItemPoolInterface;
 
@@ -107,23 +108,95 @@ class HelpScreenController extends AbstractController
         $this->view->getModel()->setCurrentUri(new Uri($this->getApplication()->get('uri.request')));
         $this->view->getModel()->setWikiUrl($this->getApplication()->get('help.wiki', 'https://docs.joomla.org'));
 
+        $lifetime = (int) $this->getApplication()->get('cache.lifetime', 900);
+
         // Titles can contain characters which are not allowed in cache keys
-        $item = $this->cache->getItem('wiki.page-' . hash('sha256', json_encode([$keyref, $lang])));
+        $this->view->setData($this->getPageData('wiki.page-' . hash('sha256', json_encode([$keyref, $lang])), $lifetime));
 
-        // Make sure we got a hit on the item, otherwise we'll have to re-cache
-        if ($item->isHit()) {
-            $body = $item->get();
+        $body = $this->view->render();
+
+        // Let browsers and proxies cache the page and revalidate it with the ETag
+        $etag    = '"' . hash('sha256', $body) . '"';
+        $headers = [
+            'Cache-Control' => sprintf('public, max-age=%1$d, stale-while-revalidate=%1$d', $lifetime),
+            'ETag'          => $etag,
+            'Expires'       => gmdate('D, d M Y H:i:s', time() + $lifetime) . ' GMT',
+        ];
+
+        if ($this->matchesETag($etag)) {
+            $this->getApplication()->setResponse(new EmptyResponse(304, $headers));
         } else {
-            $body = $this->view->render();
-
-            $item->set($body);
-            $item->expiresAfter(null);
-
-            $this->cache->save($item);
+            $this->getApplication()->setResponse(new HtmlResponse($body, 200, $headers));
         }
 
-        $this->getApplication()->setResponse(new HtmlResponse($body));
-
         return true;
+    }
+
+    /**
+     * Get the page data from the cache or the wiki.
+     *
+     * Cache entries are kept longer than their lifetime: if the wiki can't be reached when an entry is refreshed, the
+     * stale copy is used. Pages which the wiki reports as missing are not served from a stale copy.
+     *
+     * @param   string   $key       The cache key
+     * @param   integer  $lifetime  The time in seconds before the cached data is refreshed
+     *
+     * @return  array
+     *
+     * @throws  \RuntimeException
+     */
+    private function getPageData(string $key, int $lifetime): array
+    {
+        $item   = $this->cache->getItem($key);
+        $cached = $item->isHit() ? $item->get() : null;
+
+        // Entries from older versions contain the rendered page instead of the data
+        if (!\is_array($cached) || !isset($cached['fresh_until'], $cached['data'])) {
+            $cached = null;
+        }
+
+        if ($cached !== null && $cached['fresh_until'] > time()) {
+            return $cached['data'];
+        }
+
+        try {
+            $data = $this->view->fetchPageData();
+        } catch (\RuntimeException $exception) {
+            if ($cached !== null && $exception->getCode() !== 404) {
+                return $cached['data'];
+            }
+
+            throw $exception;
+        }
+
+        $item->set(['fresh_until' => time() + $lifetime, 'data' => $data]);
+        $item->expiresAfter($lifetime + (int) $this->getApplication()->get('cache.stale_lifetime', 86400));
+
+        $this->cache->save($item);
+
+        return $data;
+    }
+
+    /**
+     * Check if the request's If-None-Match header matches an ETag.
+     *
+     * @param   string  $etag  The ETag of the response
+     *
+     * @return  boolean
+     */
+    private function matchesETag(string $etag): bool
+    {
+        $header = $this->getInput()->server->getString('HTTP_IF_NONE_MATCH', '');
+
+        foreach (explode(',', $header) as $candidate) {
+            $candidate = trim($candidate);
+
+            // Weak comparison, as proxies may mark the ETag as weak (e.g. after compressing the response)
+            if ($candidate === '*' || preg_replace('/^W\//', '', $candidate) === $etag) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
