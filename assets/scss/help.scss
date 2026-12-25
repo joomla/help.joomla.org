@@ -84,6 +84,73 @@ li {
   margin-bottom: .5em;
 }
 
+/* Standalone pages (end of support notice, error pages) */
+.site-page {
+  .site-page-content,
+  .site-page-footer {
+    max-width: 50rem;
+    margin: 0 auto;
+  }
+
+  .site-page-logo {
+    display: block;
+    margin: 1rem auto 2rem;
+  }
+
+  .site-page-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+    color: #555;
+    font-size: .875em;
+    text-align: center;
+  }
+
+  .lead {
+    @include font-size(1.25rem);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: .5rem 1rem;
+    border-radius: .25rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover,
+    &:focus {
+      color: #fff;
+      text-decoration: underline;
+    }
+  }
+
+  .btn-primary {
+    background-color: #2a5ea8;
+  }
+
+  .btn-success {
+    background-color: #2e7d32;
+  }
+
+  .alert {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: .25rem;
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .alert-warning {
+    color: #664d03;
+    background-color: #fff3cd;
+    border-color: #ffecb5;
+  }
+}
+
 #footer-wrapper {
   border: 1px solid #aaa;
   padding: .5em;

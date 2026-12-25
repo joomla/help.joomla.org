@@ -1,126 +1,25 @@
-{% from 'macros.html.twig' import full_page_head %}
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
     <head>
-        {{ full_page_head() }}
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}Joomla! Help Site{% endblock %}</title>
+        <link rel="stylesheet" href="{{ asset('css/help.css', 'versioned') }}"{{ sri('css/help.css') }}>
+        {% if system_debug %}
+            <link rel="stylesheet" href="{{ asset('css/debugbar.css') }}" type="text/css">
+        {% endif %}
     </head>
-    <body class="site">
-        {% block nav %}
-            <nav class="navigation" role="navigation">
-                <div id="mega-menu" class="navbar navbar-inverse navbar-fixed-top">
-                    <div class="navbar-inner">
-                        <div class="container">
-                            {% block topnav %}
-                                <a class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse">
-                                    <span class="icon-bar"></span>
-                                    <span class="icon-bar"></span>
-                                    <span class="icon-bar"></span>
-                                </a>
-
-                                {{ cdn_menu() }}
-                            {% endblock %}
-                        </div>
-                    </div>
-                </div>
-            </nav>
-        {% endblock %}
-
-        <header class="header">
-            <div class="container">
-                <div class="row-fluid">
-                    {% block header %}
-                        <div class="span7">
-                            <h1 class="page-title">Joomla! Help Site</h1>
-                        </div>
-                        <div class="span5">
-                            <div class="btn-toolbar pull-right">
-                                <div class="btn-group">
-                                    <a href="https://downloads.joomla.org" class="btn btn-large btn-warning" target="_blank" rel="noopener noreferrer">Download</a>
-                                </div>
-                                <div class="btn-group">
-                                    <a href="https://launch.joomla.org" class="btn btn-large btn-primary" target="_blank" rel="noopener noreferrer">Launch</a>
-                                </div>
-                            </div>
-                        </div>
-                    {% endblock %}
-                </div>
-            </div>
-        </header>
-
-        <div class="subnav-wrapper">
-            <div class="subnav">
-                <div class="container">
-                    <ul class="nav menu nav-pills">
-                        <li>
-                            <a href="https://help.joomla.org" target="_blank" rel="noopener noreferrer">Home</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <div class="body">
-            <div class="container">
-                <div class="row-fluid">
-                    <main class="span12">
-                        {% block content %}{% endblock %}
-                    </main>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer center">
-            <div class="container">
-                {% block footer %}
-                    <hr />
-                    {{ cdn_footer() }}
-                {% endblock %}
-            </div>
-        </div>
-
-        <script type="text/javascript">
-            jQuery(document).ready(function ($) {
-                var navTop;
-                var isFixed = false;
-
-                $('.hasTooltip').tooltip();
-                processScrollInit();
-                processScroll();
-
-                function processScrollInit() {
-                    if ($('.subnav-wrapper').length) {
-                        navTop = $('.subnav-wrapper').length && $('.subnav-wrapper').offset().top - 30;
-
-                        // Fix the container top
-                        $('.body .container-main').css('top', $('.subnav-wrapper').height() + $('#mega-menu').height());
-
-                        // Only apply the scrollspy when the toolbar is not collapsed
-                        if (document.body.clientWidth > 480) {
-                            $('.subnav-wrapper').height($('.subnav').outerHeight());
-                            $('.subnav').affix({
-                                offset: {top: $('.subnav').offset().top - $('#mega-menu').height()}
-                            });
-                        }
-                    }
-                }
-
-                function processScroll() {
-                    if ($('.subnav-wrapper').length) {
-                        var scrollTop = $(window).scrollTop();
-                        if (scrollTop >= navTop && !isFixed) {
-                            isFixed = true;
-                            $('.subnav-wrapper').addClass('subhead-fixed');
-
-                            // Fix the container top
-                            $('.body .container-main').css('top', $('.subnav-wrapper').height() + $('#mega-menu').height());
-                        } else if (scrollTop <= navTop && isFixed) {
-                            isFixed = false;
-                            $('.subnav-wrapper').removeClass('subhead-fixed');
-                        }
-                    }
-                }
-            });
-        </script>
+    <body class="site-page">
+        <main class="site-page-content">
+            <img class="site-page-logo" src="{{ asset('images/logo.png') }}" alt="Joomla! Logo" width="160" height="125">
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="site-page-footer">
+            {% block footer %}
+                Copyright &copy; {{ "now"|date('Y') }} <a href="https://www.opensourcematters.org" target="_blank" rel="noopener noreferrer">Open Source Matters, Inc.</a> All rights reserved.
+                &middot; <a href="https://docs.joomla.org">Joomla! Documentation</a>
+            {% endblock %}
+        </footer>
         {% if system_debug %}
             <script src="{{ asset('js/debugbar.js') }}"></script>
         {% endif %}
