@@ -216,38 +216,110 @@ class HelpScreenModel implements StatefulModelInterface
      */
     public function amendLinks(): void
     {
-        // Remove links to unwritten articles. This has to happen before the links are rewritten.
-        if ($this->getState()->get('remove_redlinks', true)) {
-            $this->removeRedLinks();
-        }
+        $document = new \DOMDocument();
 
-        // Remove links to wiki image information pages.
-        $this->page = preg_replace('!<a href="/([^>]+)" class="image"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
-
-        // Remove links for new image uploads
-        $this->page = preg_replace('!<a href="/([^>]+)" class="new"([^>]*)>([^~]*?)</a>!', '$3', $this->page);
-
-        // Remove S:MyLanguage or Special:MyLanguage from page links.
-        $this->page = preg_replace('!((S|Special):MyLanguage\/(:)?)+!', '', $this->page);
-
-        // Replace relative links to images and files with absolute links to the wiki that bypass the proxy.
-        $wikiImages   = $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/';
-        $imagesPrefix = preg_quote($this->uriWiki->getPath() . '/images/', '!');
-
-        $this->page = preg_replace('!\b(src|href)="' . $imagesPrefix . '!', '$1="' . $wikiImages, $this->page);
-        $this->page = preg_replace_callback(
-            '!\bsrcset="([^"]*)"!',
-            static function (array $matches) use ($imagesPrefix, $wikiImages): string {
-                return 'srcset="' . preg_replace('!(^|,\s*)' . $imagesPrefix . '!', '$1' . $wikiImages, $matches[1]) . '"';
-            },
-            $this->page
+        // The wrapper declares the encoding, libxml would otherwise read the page as ISO-8859-1
+        $loaded = $document->loadHTML(
+            '<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head>'
+            . '<body><div>' . $this->page . '</div></body></html>',
+            LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET | LIBXML_HTML_NODEFDTD
         );
 
-        // Replace links to other wiki pages with links to the proxy.
-        $this->page = str_replace('<a href="/', '<a href="' . $this->currentUri->toString(['scheme', 'host', 'path']) . '?keyref=', $this->page);
+        $body = $document->getElementsByTagName('body')->item(0);
+        $root = $body ? $body->firstChild : null;
 
-        // Replace any anchor based links
-        $this->page = str_replace('<a href="#', '<a href="' . $this->currentUri->toString() . '#', $this->page);
+        if (!$loaded || !$root instanceof \DOMElement) {
+            return;
+        }
+
+        $wikiImages   = $this->uriWiki->toString(['scheme', 'host', 'path']) . '/images/';
+        $imagesPrefix = $this->uriWiki->getPath() . '/images/';
+        $proxyUrl     = $this->currentUri->toString(['scheme', 'host', 'path']) . '?keyref=';
+        $pageUrl      = $this->currentUri->toString();
+
+        $makeAbsolute = static function (string $url) use ($imagesPrefix, $wikiImages): string {
+            return str_starts_with($url, $imagesPrefix) ? $wikiImages . substr($url, \strlen($imagesPrefix)) : $url;
+        };
+
+        // Relative image URLs point to the wiki
+        foreach ($this->findElements($root, './/*[@src or @srcset]') as $element) {
+            if ($element->hasAttribute('src')) {
+                $element->setAttribute('src', $makeAbsolute($element->getAttribute('src')));
+            }
+
+            if ($element->hasAttribute('srcset')) {
+                $sources = array_map(
+                    static function (string $source) use ($makeAbsolute): string {
+                        return $makeAbsolute($source);
+                    },
+                    preg_split('/(,\s*)/', trim($element->getAttribute('srcset')), -1, PREG_SPLIT_DELIM_CAPTURE) ?: []
+                );
+
+                $element->setAttribute('srcset', implode('', $sources));
+            }
+        }
+
+        foreach ($this->findElements($root, './/a') as $link) {
+            $classes = preg_split('/\s+/', $link->getAttribute('class'), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+            // Links to image description pages and to pages which don't exist yet ("red links") are replaced by their content
+            if (array_intersect($classes, ['image', 'mw-file-description', 'new'])) {
+                while ($link->firstChild) {
+                    $link->parentNode->insertBefore($link->firstChild, $link);
+                }
+
+                $link->parentNode->removeChild($link);
+
+                continue;
+            }
+
+            if (!$link->hasAttribute('href')) {
+                continue;
+            }
+
+            $href = $link->getAttribute('href');
+
+            if (str_starts_with($href, '#')) {
+                // Anchors on the same page
+                $link->setAttribute('href', $pageUrl . $href);
+            } elseif (str_starts_with($href, $imagesPrefix)) {
+                // Files are downloaded from the wiki, bypassing the proxy
+                $link->setAttribute('href', $makeAbsolute($href));
+            } elseif (str_starts_with($href, '/') && !str_starts_with($href, '//')) {
+                // Links to other wiki pages go to the proxy, without S:MyLanguage or Special:MyLanguage
+                $link->setAttribute('href', $proxyUrl . preg_replace('!((S|Special):MyLanguage/(:)?)+!', '', substr($href, 1)));
+            }
+        }
+
+        $page = '';
+
+        foreach ($root->childNodes as $child) {
+            $page .= $document->saveHTML($child);
+        }
+
+        $this->page = $page;
+    }
+
+    /**
+     * Find elements below a node with an XPath expression.
+     *
+     * @param   \DOMElement  $node        The context node
+     * @param   string       $expression  The XPath expression
+     *
+     * @return  \DOMElement[]
+     */
+    private function findElements(\DOMElement $node, string $expression): array
+    {
+        $result = (new \DOMXPath($node->ownerDocument))->query($expression, $node);
+
+        if ($result === false) {
+            return [];
+        }
+
+        // Copy the result, the document is changed while iterating
+        return array_values(array_filter(iterator_to_array($result), static function ($element): bool {
+            return $element instanceof \DOMElement;
+        }));
     }
 
     /**
@@ -334,21 +406,6 @@ class HelpScreenModel implements StatefulModelInterface
 
         // Store the rendered page reference
         $this->page = $this->responseBody['parse']['text']['*'];
-    }
-
-    /**
-     * Remove links to pages that have not yet been written (replace with just the text instead).
-     *
-     * @return  void
-     */
-    private function removeRedLinks(): void
-    {
-        // MediaWiki marks these links with the class "new", the attributes can come in any order
-        $this->page = preg_replace(
-            '~<a\s[^>]*\bclass="(?:[^"]*\s)?new(?:\s[^"]*)?"[^>]*>((?:[^<]++|<(?!/?a[\\s>]))*+)</a>~',
-            '$1',
-            $this->page
-        );
     }
 
     /**
