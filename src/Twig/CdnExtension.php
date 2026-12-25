@@ -26,7 +26,7 @@ final class CdnExtension extends AbstractExtension
      *
      * @return  TwigFunction[]  An array of functions.
      */
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction('cdn_footer', [CdnRendererService::class, 'getCdnFooter'], ['is_safe' => ['html']]),

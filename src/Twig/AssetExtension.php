@@ -26,7 +26,7 @@ class AssetExtension extends AbstractExtension
      *
      * @return  TwigFunction[]  An array of TwigFunction instances
      */
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction('asset', [AssetService::class, 'getAssetUrl']),
