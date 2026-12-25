@@ -41,6 +41,7 @@ The application optionally supports several additional configuration values whic
 * Logging - The application's logging levels can be fine tuned by adjusting the `log` configuration keys:
     * `log.level` - The default logging level to use for all application loggers
     * `log.application` - The logging level to use specifically for the `monolog.handler.application` logger; defaults to the `log.level` value
+    * `log.max_files` - The application log is written to one file per day (`logs/app-YYYY-MM-DD.log`); this is the number of files to keep (days without log entries have no file), defaults to 30; 0 keeps all files
 * Template - The `twig/twig` package is used for the application's templates
     * `template.debug` - Flag to enable Twig's debug functionality, when enabled the caching functionality is not available
     * `template.cache.enabled` - Flag to enable Twig's caching functionality, defaults to false

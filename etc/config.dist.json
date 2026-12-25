@@ -4,7 +4,8 @@
         "error_reporting": 0
     },
     "log": {
-        "level": "error"
+        "level": "error",
+        "max_files": 30
     },
     "cache": {
         "enabled": false,

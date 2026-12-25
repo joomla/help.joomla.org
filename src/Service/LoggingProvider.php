@@ -14,7 +14,7 @@ namespace Joomla\Help\Service;
 
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Monolog\Handler\StreamHandler;
+use Monolog\Handler\RotatingFileHandler;
 use Monolog\Level;
 use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
@@ -53,14 +53,16 @@ class LoggingProvider implements ServiceProviderInterface
         // Register the web application handler
         $container->share(
             'monolog.handler.application',
-            static function (Container $container): StreamHandler {
+            static function (Container $container): RotatingFileHandler {
                 /** @var \Joomla\Registry\Registry $config */
                 $config = $container->get('config');
 
                 $level = $config->get('log.application', $config->get('log.level', 'error'));
 
-                return new StreamHandler(
+                // One file per day (logs/app-YYYY-MM-DD.log), only the newest `log.max_files` files are kept
+                return new RotatingFileHandler(
                     JPATH_ROOT . '/logs/app.log',
+                    (int) $config->get('log.max_files', 30),
                     Level::fromName($level)
                 );
             }
