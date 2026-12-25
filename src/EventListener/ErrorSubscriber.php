@@ -73,43 +73,21 @@ class ErrorSubscriber implements SubscriberInterface, LoggerAwareInterface
         $error = $event->getError();
 
         if ($error instanceof MethodNotAllowedException) {
-            // Log the error for reference
-            $this->logger->error(
-                sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->getInput()->getMethod()),
-                ['exception' => $error]
-            );
-
-            $this->prepareResponse($event);
-
-            $app->setHeader('Allow', implode(', ', $error->getAllowedMethods()));
+            $message = sprintf('Route `%s` not supported by method `%s`', $app->get('uri.route'), $app->getInput()->getMethod());
         } elseif ($error instanceof RouteNotFoundException) {
-            // Log the error for reference
-            $this->logger->error(
-                sprintf('Route `%s` not found', $app->get('uri.route')),
-                ['exception' => $error]
-            );
-
-            $this->prepareResponse($event);
+            $message = sprintf('Route `%s` not found', $app->get('uri.route'));
         } else {
-            $this->logError($error);
-
-            $this->prepareResponse($event);
+            $message = sprintf('Uncaught Throwable of type %s caught.', get_class($error));
         }
-    }
 
-    /**
-     * Log the error.
-     *
-     * @param   \Throwable  $throwable  The error being processed
-     *
-     * @return  void
-     */
-    private function logError(\Throwable $throwable): void
-    {
-        $this->logger->error(
-            sprintf('Uncaught Throwable of type %s caught.', get_class($throwable)),
-            ['exception' => $throwable]
-        );
+        // Log the error for reference
+        $this->logger->error($message, ['exception' => $error]);
+
+        $this->prepareResponse($event);
+
+        if ($error instanceof MethodNotAllowedException) {
+            $app->setHeader('Allow', implode(', ', $error->getAllowedMethods()));
+        }
     }
 
     /**
