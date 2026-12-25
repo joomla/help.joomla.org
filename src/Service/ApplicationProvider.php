@@ -80,7 +80,8 @@ class ApplicationProvider implements ServiceProviderInterface
         $container->share(
             Input::class,
             static function (): Input {
-                return new Input($_REQUEST);
+                // Only query parameters are used, the application doesn't accept form submissions
+                return new Input($_GET);
             }
         );
 
