@@ -27,7 +27,7 @@ class ApplicationExtension extends AbstractExtension
      *
      * @return  TwigFilter[]  An array of TwigFilter instances
      */
-    public function getFilters()
+    public function getFilters(): array
     {
         return [
             new TwigFilter('get_class', 'get_class'),
@@ -40,7 +40,7 @@ class ApplicationExtension extends AbstractExtension
      *
      * @return  TwigFunction[]  An array of TwigFunction instances
      */
-    public function getFunctions()
+    public function getFunctions(): array
     {
         return [
             new TwigFunction('current_url', [RoutingService::class, 'getCurrentUrl']),
