@@ -27,3 +27,6 @@ node_modules/
 
 # PHP CS Fixer cache
 /.php-cs-fixer.cache
+
+# PHPUnit cache
+/.phpunit.cache

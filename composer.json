@@ -35,17 +35,24 @@
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpstan/phpstan": "^2.4",
         "php-debugbar/monolog-bridge": "^1.0",
-        "php-debugbar/twig-bridge": "^2.0"
+        "php-debugbar/twig-bridge": "^2.0",
+        "phpunit/phpunit": "^12.5"
     },
     "autoload": {
         "psr-4": {
             "Joomla\\Help\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Joomla\\Help\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "cs:check": "@php vendor/bin/php-cs-fixer check",
         "cs:fix": "@php vendor/bin/php-cs-fixer fix",
-        "phpstan": "@php vendor/bin/phpstan analyse"
+        "phpstan": "@php vendor/bin/phpstan analyse",
+        "test": "@php vendor/bin/phpunit"
     },
     "replace": {
         "symfony/polyfill-php73": "*",

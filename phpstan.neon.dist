@@ -4,6 +4,7 @@ parameters:
         - bin
         - bin/console
         - src
+        - tests
         - www
     bootstrapFiles:
         - phpstan-bootstrap.php

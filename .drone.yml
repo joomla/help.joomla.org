@@ -24,10 +24,36 @@ steps:
     commands:
       - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
+  - name: phpunit
+    image: joomlaprojects/docker-images:php8.3
+    commands:
+      - vendor/bin/phpunit
+
+  - name: composer-audit
+    image: joomlaprojects/docker-images:php8.3
+    commands:
+      - composer audit --abandoned=report
+
   - name: npm
     image: node:24-alpine
     commands:
       - npm ci
+      - npm audit --omit=dev
+      # The built assets are committed, so they must match a fresh build
+      - cp www/media/css/help.css /tmp/help.css
+      - cp www/media/manifest.json /tmp/manifest.json
+      - npm run build
+      - cmp www/media/css/help.css /tmp/help.css
+      - cmp www/media/manifest.json /tmp/manifest.json
+
+  - name: sri
+    image: joomlaprojects/docker-images:php8.3
+    commands:
+      # The committed SRI hashes must match the built assets
+      - cp etc/config.dist.json etc/config.json
+      - cp www/media/sri-manifest.json /tmp/sri-manifest.json
+      - bin/console template:generate-sri
+      - cmp www/media/sri-manifest.json /tmp/sri-manifest.json
 
   - name: deployment
     image: appleboy/drone-ssh
@@ -54,6 +80,6 @@ volumes:
       path: /tmp/composer-cache
 ---
 kind: signature
-hmac: 4d2d1758fdb93cc3930dd90a85a00a312ac2631376b8fe1548349f44849f1c32
+hmac: b8281f8ea5e66903e5e7c426ce15757d6d4f11714ec88c2978509fd23f701808
 
 ...
